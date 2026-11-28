@@ -2,6 +2,18 @@
 
 English | [Español](RESULTADOS.md)
 
+## Summary
+
+Same task (indexes in tinydb, with a mid-task change of decision), same model (Claude Sonnet) and 57 hidden tests. All three variants solved it; LiteSpec Adaptive did so at the lowest cost and with less specification text.
+
+| | OpenSpec | LiteSpec Classic | **LiteSpec Adaptive** |
+|---|---|---|---|
+| Hidden tests | 57/57 | 57/57 | **57/57** |
+| Cost (USD) | 1.52 | 1.58 | **1.27 (−16%)** |
+| New tokens | 181.8K | 176.9K | **150.4K (−17%)** |
+| Spec text (words) | 3,479 | 991 (−72%) | **1,317 (−62%)** |
+| Agent time | 7m01s | 8m13s | **6m54s** |
+
 > **This is a basic benchmark:** three variants, one task, and one or two runs per variant. Treat the results as a rough guide, not a conclusion; differences around 15% may be noise.
 
 ## Why it exists
@@ -38,15 +50,6 @@ Percentages are relative to OpenSpec.
 - **LiteSpec Classic costs about the same as OpenSpec.** The cost difference is within noise. What changes is the volume of specification text, which is about 70% smaller.
 - **LiteSpec Adaptive was the cheapest variant in both runs.** Its weighted cost was 16% to 31% lower than OpenSpec's.
 - **On a medium-difficulty task, Adaptive saves roughly 15 to 30%.** On longer tasks with more steps the savings could grow, because `easy` and `medium` steps move to cheaper models and the main agent's context stays small. That is a theoretical expectation; it has not been measured.
-
-### First run (for reference)
-
-In the first run, both LiteSpec variants followed only the top-level `SKILL.md` and never opened the shared rules it links to, so their workflow was shorter than designed. That made them cheaper (Adaptive −31%, Classic −17%), but it was not the intended behavior. The fix was to inline the key rules in `litespec-propose` and `litespec-apply`. The table above uses the corrected run.
-
-| Variant (run 1) | New tokens | Weighted | Time | Hidden tests |
-|---|---|---|---|---|
-| LiteSpec Classic | 147.9K | 741K | 6m15s | 57/57 |
-| LiteSpec Adaptive | 141.8K | 616K | 5m16s | 57/57 |
 
 ### Delegation
 

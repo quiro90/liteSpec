@@ -8,6 +8,20 @@ Compara tres flujos de specs sobre la misma tarea y el mismo código base. Mide 
 | `litespec` | `litespec/` | Skills `litespec-*` en modo Clásico |
 | `litespec_automode` | `litespec_automode/` | Skills `litespec-*` con Adaptive (ejecutores `litespec-easy` haiku y `litespec-medium` sonnet) y Delegación |
 
+## Resultados
+
+Misma tarea (índices en tinydb, con un cambio de decisión a mitad de camino), mismo modelo (Claude Sonnet) y 57 tests ocultos. Las tres variantes resolvieron todo; LiteSpec Adaptive lo hizo con el menor costo y menos texto de especificación.
+
+| | OpenSpec | LiteSpec Clásico | **LiteSpec Adaptive** |
+|---|---|---|---|
+| Tests ocultos | 57/57 | 57/57 | **57/57** |
+| Costo (USD) | 1,52 | 1,58 | **1,27 (−16 %)** |
+| Tokens nuevos | 181.8K | 176.9K | **150.4K (−17 %)** |
+| Texto de spec (palabras) | 3.479 | 991 (−72 %) | **1.317 (−62 %)** |
+| Tiempo del agente | 7m01s | 8m13s | **6m54s** |
+
+Detalle completo: [RESULTADOS.md](RESULTADOS.md) · [RESULTS.md](RESULTS.md) (English).
+
 ## La tarea
 
 El proyecto base es [tinydb](https://github.com/msiemens/tinydb) v4.9.0, en Python: unos 10 módulos, 2300 líneas y 218 tests. Es lo bastante chico para el presupuesto, pero obliga a buscar en el código.

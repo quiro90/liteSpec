@@ -10,7 +10,17 @@ Generated documentation follows the same goal: minimal, organized by topic, and 
 
 ## Benchmark
 
-A basic benchmark ran a medium-difficulty task with a mid-task change of decision on tinydb, using the same model for every variant. All three variants passed all 57 hidden tests. Compared with [OpenSpec](https://github.com/Fission-AI/OpenSpec), which inspired LiteSpec, LiteSpec Classic cost about the same, while LiteSpec Adaptive used about 15 to 30% less weighted cost. In those runs Adaptive did not delegate; forcing delegation to workers on the same model made it more expensive. Delegation only saves when the parent model costs more than the workers, for example an Opus parent with Sonnet and Haiku workers. With the same model, Adaptive runs the steps itself. Both LiteSpec variants wrote 60 to 70% less specification text. These results come from a small sample and are only a rough guide. See the [full results](brenchmark/RESULTS.md).
+A basic benchmark compared LiteSpec with [OpenSpec](https://github.com/Fission-AI/OpenSpec), which inspired it: same task on tinydb with a mid-task change of decision, same model (Claude Sonnet), 57 hidden tests.
+
+| | OpenSpec | LiteSpec Classic | **LiteSpec Adaptive** |
+|---|---|---|---|
+| Hidden tests | 57/57 | 57/57 | **57/57** |
+| Cost (USD) | 1.52 | 1.58 | **1.27 (−16%)** |
+| New tokens | 181.8K | 176.9K | **150.4K (−17%)** |
+| Spec text (words) | 3,479 | 991 (−72%) | **1,317 (−62%)** |
+| Agent time | 7m01s | 8m13s | **6m54s** |
+
+[Full results and method](brenchmark/RESULTS.md). Small sample: treat it as a guide.
 
 ## Build and publish
 

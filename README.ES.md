@@ -10,7 +10,17 @@ La documentación generada sigue el mismo objetivo: mínima, organizada por tema
 
 ## Benchmark
 
-Un benchmark básico corrió una tarea de dificultad media sobre tinydb, con un cambio de decisión a mitad de camino y el mismo modelo en todas las variantes. Las tres pasaron los 57 tests ocultos. Frente a [OpenSpec](https://github.com/Fission-AI/OpenSpec), que inspiró a LiteSpec, LiteSpec Clásico costó prácticamente lo mismo y LiteSpec Adaptive entre un 15 % y un 30 % menos de costo ponderado. En esas corridas Adaptive no delegó; cuando se lo obligó a delegar en ejecutores del mismo modelo, salió más caro. Delegar solo ahorra si el modelo principal es más caro que los ejecutores, por ejemplo Opus como principal y Sonnet y Haiku como ejecutores. Con el mismo modelo, Adaptive ejecuta los pasos directamente. Las dos variantes de LiteSpec escribieron entre un 60 % y un 70 % menos de texto de especificación. La muestra es chica y sirve solo como orientación. Más detalles en los [resultados completos](brenchmark/RESULTADOS.md).
+Un benchmark básico comparó LiteSpec con [OpenSpec](https://github.com/Fission-AI/OpenSpec), que lo inspiró: la misma tarea sobre tinydb con un cambio de decisión a mitad de camino, el mismo modelo (Claude Sonnet) y 57 tests ocultos.
+
+| | OpenSpec | LiteSpec Clásico | **LiteSpec Adaptive** |
+|---|---|---|---|
+| Tests ocultos | 57/57 | 57/57 | **57/57** |
+| Costo (USD) | 1,52 | 1,58 | **1,27 (−16 %)** |
+| Tokens nuevos | 181.8K | 176.9K | **150.4K (−17 %)** |
+| Texto de spec (palabras) | 3.479 | 991 (−72 %) | **1.317 (−62 %)** |
+| Tiempo del agente | 7m01s | 8m13s | **6m54s** |
+
+[Resultados completos y método](brenchmark/RESULTADOS.md). La muestra es chica: tómalo como orientación.
 
 ## Compilar y publicar
 

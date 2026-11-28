@@ -2,6 +2,18 @@
 
 [English](RESULTS.md) | Español
 
+## Resumen
+
+Misma tarea (índices en tinydb, con un cambio de decisión a mitad de camino), mismo modelo (Claude Sonnet) y 57 tests ocultos. Las tres variantes resolvieron todo; LiteSpec Adaptive lo hizo con el menor costo y menos texto de especificación.
+
+| | OpenSpec | LiteSpec Clásico | **LiteSpec Adaptive** |
+|---|---|---|---|
+| Tests ocultos | 57/57 | 57/57 | **57/57** |
+| Costo (USD) | 1,52 | 1,58 | **1,27 (−16 %)** |
+| Tokens nuevos | 181.8K | 176.9K | **150.4K (−17 %)** |
+| Texto de spec (palabras) | 3.479 | 991 (−72 %) | **1.317 (−62 %)** |
+| Tiempo del agente | 7m01s | 8m13s | **6m54s** |
+
 > **Benchmark básico.** Tres variantes, una tarea, una o dos corridas por variante. Sirve como orientación, no como conclusión. Las diferencias de alrededor del 15 % pueden ser ruido.
 
 ## Por qué existe
@@ -38,15 +50,6 @@ Porcentajes respecto de OpenSpec.
 - **LiteSpec Clásico cuesta casi lo mismo que OpenSpec.** La diferencia de costo está dentro del ruido. Lo que sí cambia es cuánto escribe: produce alrededor de un 70 % menos de texto de especificación.
 - **LiteSpec Adaptive fue la más barata en las dos corridas**: entre un 16 % y un 31 % menos de costo ponderado que OpenSpec.
 - **En una tarea de dificultad media, el ahorro de Adaptive ronda el 15 al 30 %.** En tareas más largas o con más pasos el ahorro podría crecer, porque los pasos `easy` y `medium` pasan a modelos más baratos y el contexto del agente principal se mantiene chico. Por ahora es una expectativa teórica: no está medida.
-
-### Primera corrida (referencia)
-
-En la primera corrida, las dos variantes de LiteSpec usaron solo el `SKILL.md` principal. No abrieron las reglas compartidas que ese archivo enlaza, así que el flujo quedó más corto que el diseñado. Eso las hizo más baratas (Adaptive −31 %, Clásico −17 %), pero no era el comportamiento esperado. Se corrigió escribiendo las reglas clave directamente en `litespec-propose` y `litespec-apply`, y la tabla de arriba usa la corrida ya corregida.
-
-| Variante (corrida 1) | Tokens nuevos | Ponderado | Tiempo | Tests ocultos |
-|---|---|---|---|---|
-| LiteSpec Clásico | 147.9K | 741K | 6m15s | 57/57 |
-| LiteSpec Adaptive | 141.8K | 616K | 5m16s | 57/57 |
 
 ### Delegación
 

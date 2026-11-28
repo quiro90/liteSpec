@@ -8,6 +8,10 @@ Generated documentation follows the same goal: minimal, organized by topic, and 
 
 > **Experimental.** LiteSpec as a whole is experimental: the workflow, Adaptive, delegation and installer may change between versions and have not been validated in every client. Review the specs, changes and checks an agent produces before relying on them.
 
+## Benchmark
+
+A basic benchmark ran a medium-difficulty task with a mid-task change of decision on tinydb, using the same model for every variant. All three variants passed all 57 hidden tests. Compared with [OpenSpec](https://github.com/Fission-AI/OpenSpec), which inspired LiteSpec, LiteSpec Classic cost about the same, while LiteSpec Adaptive used about 15 to 30% less weighted cost. In those runs Adaptive did not delegate; forcing delegation to workers on the same model made it more expensive. Delegation only saves when the parent model costs more than the workers, for example an Opus parent with Sonnet and Haiku workers. With the same model, Adaptive runs the steps itself. Both LiteSpec variants wrote 60 to 70% less specification text. These results come from a small sample and are only a rough guide. See the [full results](brenchmark/RESULTS.md).
+
 ## Build and publish
 
 ### Prerequisites

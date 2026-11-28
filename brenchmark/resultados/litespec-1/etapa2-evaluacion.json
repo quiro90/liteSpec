@@ -1,0 +1,45 @@
+{
+  "corrida": "litespec-1",
+  "etapa": 2,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 43,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 232,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 1,
+    "lineas_agregadas": 552,
+    "lineas_borradas": 0,
+    "archivos_nuevos": 2,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 1,
+    "palabras": 604,
+    "tokens_aprox": 1094,
+    "detalle": [
+      {
+        "archivo": ".litespec\\specs\\indices-secundarios\\spec.md",
+        "palabras": 604
+      }
+    ]
+  }
+}

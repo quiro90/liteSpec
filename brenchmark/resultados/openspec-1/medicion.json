@@ -1,0 +1,108 @@
+{
+  "corrida": "openspec-1",
+  "transcripts": [
+    "C:\\Users\\Juan Quiroga\\.claude\\projects\\C--Users-Juan-Quiroga-Desarrollo-liteSpec-bench-corridas-openspec-1\\b59eebe2-fa3e-4fe2-8744-5625353e7642.jsonl"
+  ],
+  "etapas": {
+    "1": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 40,
+          "cache_creation": 65156,
+          "cache_read": 1433057,
+          "output": 17285,
+          "llamadas": 19
+        }
+      },
+      "tokens_total": {
+        "input": 40,
+        "cache_creation": 65156,
+        "cache_read": 1433057,
+        "output": 17285,
+        "llamadas": 19
+      },
+      "tokens_nuevos": 82481,
+      "tokens_ponderados": 311216,
+      "tiempo_activo_s": 153,
+      "tiempo_usuario_s": 0,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 19,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 0,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Bash": 12,
+        "Read": 1,
+        "Write": 6,
+        "Edit": 5,
+        "PowerShell": 1
+      }
+    },
+    "2": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 28,
+          "cache_creation": 23853,
+          "cache_read": 1313561,
+          "output": 17722,
+          "llamadas": 12
+        }
+      },
+      "tokens_total": {
+        "input": 28,
+        "cache_creation": 23853,
+        "cache_read": 1313561,
+        "output": 17722,
+        "llamadas": 12
+      },
+      "tokens_nuevos": 41603,
+      "tokens_ponderados": 249810,
+      "tiempo_activo_s": 121,
+      "tiempo_usuario_s": 18,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 12,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 1,
+        "Write": 8,
+        "Bash": 7
+      }
+    },
+    "3": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 26,
+          "cache_creation": 37474,
+          "cache_read": 1840451,
+          "output": 20259,
+          "llamadas": 13
+        }
+      },
+      "tokens_total": {
+        "input": 26,
+        "cache_creation": 37474,
+        "cache_read": 1840451,
+        "output": 20259,
+        "llamadas": 13
+      },
+      "tokens_nuevos": 57759,
+      "tokens_ponderados": 332209,
+      "tiempo_activo_s": 147,
+      "tiempo_usuario_s": 19,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 13,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Bash": 8,
+        "Read": 4,
+        "Edit": 16,
+        "Write": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+During Explore, Propose, or Modify, you may delegate a focused, read-only lookup to an available subagent. State what to find and ask for file references and any gaps. Decide scope and design yourself. If a gap could change the spec, investigate it before settling that decision.

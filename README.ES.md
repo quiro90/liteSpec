@@ -8,6 +8,10 @@ La documentación generada sigue el mismo objetivo: mínima, organizada por tema
 
 > **Experimental.** LiteSpec en su conjunto es experimental: el flujo, Adaptive, la delegación y el instalador pueden cambiar entre versiones y no están validados en todos los clientes. Revisa las specs, los cambios y las comprobaciones que produzca el agente antes de confiar en ellos.
 
+## Benchmark
+
+Un benchmark básico corrió una tarea de dificultad media sobre tinydb, con un cambio de decisión a mitad de camino y el mismo modelo en todas las variantes. Las tres pasaron los 57 tests ocultos. Frente a [OpenSpec](https://github.com/Fission-AI/OpenSpec), que inspiró a LiteSpec, LiteSpec Clásico costó prácticamente lo mismo y LiteSpec Adaptive entre un 15 % y un 30 % menos de costo ponderado. En esas corridas Adaptive no delegó; cuando se lo obligó a delegar en ejecutores del mismo modelo, salió más caro. Delegar solo ahorra si el modelo principal es más caro que los ejecutores, por ejemplo Opus como principal y Sonnet y Haiku como ejecutores. Con el mismo modelo, Adaptive ejecuta los pasos directamente. Las dos variantes de LiteSpec escribieron entre un 60 % y un 70 % menos de texto de especificación. La muestra es chica y sirve solo como orientación. Más detalles en los [resultados completos](brenchmark/RESULTADOS.md).
+
 ## Compilar y publicar
 
 ### Requisitos previos

@@ -1,0 +1,178 @@
+{
+  "corrida": "litespec_automode-4",
+  "transcripts": [
+    "C:\\Users\\Juan Quiroga\\.claude\\projects\\C--Users-Juan-Quiroga-Desarrollo-liteSpec-bench-corridas-litespec-automode-4\\27dfd8b5-a7c1-405c-961c-8ca86eaecf1a.jsonl"
+  ],
+  "etapas": {
+    "1": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 50,
+          "cache_creation": 63082,
+          "cache_read": 1743596,
+          "output": 15220,
+          "llamadas": 24
+        },
+        "sub:claude-sonnet-5-5": {
+          "input": 52,
+          "cache_creation": 102477,
+          "cache_read": 1383586,
+          "output": 26715,
+          "llamadas": 26
+        }
+      },
+      "tokens_total": {
+        "input": 102,
+        "cache_creation": 165559,
+        "cache_read": 3127182,
+        "output": 41935,
+        "llamadas": 50
+      },
+      "tokens_nuevos": 207596,
+      "tokens_ponderados": 729444,
+      "tiempo_activo_s": 325,
+      "tiempo_usuario_s": 0,
+      "esperas_sospechosas": [
+        {
+          "segundos": 74,
+          "herramientas": [
+            "Agent"
+          ],
+          "en": "2026-11-28T21:39:08.310Z"
+        },
+        {
+          "segundos": 87,
+          "herramientas": [
+            "Agent"
+          ],
+          "en": "2026-11-28T21:41:01.708Z"
+        }
+      ],
+      "llamadas_modelo_principal": 24,
+      "subagentes_lanzados": 2,
+      "mensajes_humanos": 0,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Bash": 24,
+        "Read": 14,
+        "Grep": 4,
+        "Write": 5,
+        "Edit": 21,
+        "Agent": 2,
+        "PowerShell": 3
+      }
+    },
+    "2": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 38,
+          "cache_creation": 37403,
+          "cache_read": 2065521,
+          "output": 14141,
+          "llamadas": 18
+        },
+        "sub:claude-sonnet-5-5": {
+          "input": 60,
+          "cache_creation": 78166,
+          "cache_read": 1663101,
+          "output": 22687,
+          "llamadas": 30
+        }
+      },
+      "tokens_total": {
+        "input": 98,
+        "cache_creation": 115569,
+        "cache_read": 3728622,
+        "output": 36828,
+        "llamadas": 48
+      },
+      "tokens_nuevos": 152495,
+      "tokens_ponderados": 701561,
+      "tiempo_activo_s": 283,
+      "tiempo_usuario_s": 8,
+      "esperas_sospechosas": [
+        {
+          "segundos": 66,
+          "herramientas": [
+            "Agent"
+          ],
+          "en": "2026-11-28T21:44:26.878Z"
+        },
+        {
+          "segundos": 80,
+          "herramientas": [
+            "Agent"
+          ],
+          "en": "2026-11-28T21:46:14.578Z"
+        }
+      ],
+      "llamadas_modelo_principal": 18,
+      "subagentes_lanzados": 2,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Read": 13,
+        "Write": 8,
+        "Bash": 17,
+        "Edit": 12,
+        "Agent": 2,
+        "Grep": 4,
+        "PowerShell": 6
+      }
+    },
+    "3": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 54,
+          "cache_creation": 47107,
+          "cache_read": 3953174,
+          "output": 21144,
+          "llamadas": 25
+        },
+        "sub:claude-sonnet-5-5": {
+          "input": 38,
+          "cache_creation": 53441,
+          "cache_read": 1189798,
+          "output": 19555,
+          "llamadas": 19
+        }
+      },
+      "tokens_total": {
+        "input": 92,
+        "cache_creation": 100548,
+        "cache_read": 5142972,
+        "output": 40699,
+        "llamadas": 44
+      },
+      "tokens_nuevos": 141339,
+      "tokens_ponderados": 843569,
+      "tiempo_activo_s": 339,
+      "tiempo_usuario_s": 12,
+      "esperas_sospechosas": [
+        {
+          "segundos": 122,
+          "herramientas": [
+            "Agent"
+          ],
+          "en": "2026-11-28T21:50:35.601Z"
+        }
+      ],
+      "llamadas_modelo_principal": 25,
+      "subagentes_lanzados": 1,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Grep": 3,
+        "Read": 14,
+        "Skill": 2,
+        "Bash": 21,
+        "Edit": 24,
+        "Write": 10,
+        "Agent": 1,
+        "PowerShell": 1
+      }
+    }
+  }
+}

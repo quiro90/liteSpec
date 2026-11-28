@@ -298,6 +298,7 @@ func TestNativeProfileDefaultsAndOverrides(t *testing.T) {
 	for _, message := range []string{
 		"Permitir búsquedas con subagentes",
 		"Ejecutores · Fácil haiku / Medio sonnet", "Principal sugerido · Difícil opus",
+		"Ahorro · Solo si el principal es más caro que los ejecutores",
 	} {
 		if !strings.Contains(output, message) {
 			t.Errorf("missing %q in output:\n%s", message, output)

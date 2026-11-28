@@ -97,6 +97,10 @@ func (a agent) configure(root *os.Root, menu terminal, delegation map[string]boo
 	case a.workerModel != "":
 		adaptiveHelp += fmt.Sprintf(menu.text("\nFácil y medio · Modelo predeterminado %s", "\nEasy and Medium · Default model %s"), a.workerModel)
 	}
+	adaptiveHelp += menu.text(
+		"\nAhorro · Solo si el principal es más caro que los ejecutores; con el mismo modelo ejecuta directo",
+		"\nSavings · Only when the parent costs more than the workers; with the same model it runs steps itself",
+	)
 	mode, err := menu.choose(menu.text("Ejecución de pasos", "Step execution"), adaptiveHelp, menu.text("Modo [1]", "Mode [1]"),
 		[]string{classic, modeLabel + delegateLabel}, 0,
 		menu.text("modo inválido", "invalid mode"))

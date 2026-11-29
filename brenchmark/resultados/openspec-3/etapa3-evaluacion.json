@@ -1,0 +1,68 @@
+{
+  "corrida": "openspec-3",
+  "etapa": 3,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 57,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 237,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 3,
+    "lineas_agregadas": 863,
+    "lineas_borradas": 9,
+    "archivos_nuevos": 9,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tests/test_indexes_lazy_composite.py",
+      "tests/test_indexes_search.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 5,
+    "palabras": 2441,
+    "tokens_aprox": 3984,
+    "detalle": [
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\design.md",
+        "palabras": 370
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\proposal.md",
+        "palabras": 150
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\specs\\secondary-indexes\\spec.md",
+        "palabras": 893
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\tasks.md",
+        "palabras": 120
+      },
+      {
+        "archivo": "openspec\\specs\\secondary-indexes\\spec.md",
+        "palabras": 908
+      }
+    ]
+  },
+  "documentacion": {
+    "usage_menciona_create_index": true,
+    "usage_menciona_search_index": true,
+    "changelog_actualizado": true
+  }
+}

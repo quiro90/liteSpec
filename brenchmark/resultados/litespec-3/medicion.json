@@ -1,0 +1,113 @@
+{
+  "corrida": "litespec-3",
+  "transcripts": [
+    "C:\\Users\\Juan Quiroga\\.claude\\projects\\C--Users-Juan-Quiroga-Desarrollo-liteSpec-bench-corridas-litespec-3\\75c7621d-7039-4860-a72e-d8acf094e0a0.jsonl"
+  ],
+  "etapas": {
+    "1": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 46,
+          "cache_creation": 57326,
+          "cache_read": 1550967,
+          "output": 19516,
+          "llamadas": 22
+        }
+      },
+      "tokens_total": {
+        "input": 46,
+        "cache_creation": 57326,
+        "cache_read": 1550967,
+        "output": 19516,
+        "llamadas": 22
+      },
+      "tokens_nuevos": 76888,
+      "tokens_ponderados": 324380,
+      "tiempo_activo_s": 178,
+      "tiempo_usuario_s": 0,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 22,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 0,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Bash": 8,
+        "Read": 2,
+        "Write": 2,
+        "Edit": 14,
+        "Grep": 2
+      }
+    },
+    "2": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 32,
+          "cache_creation": 46465,
+          "cache_read": 1664801,
+          "output": 30222,
+          "llamadas": 15
+        }
+      },
+      "tokens_total": {
+        "input": 32,
+        "cache_creation": 46465,
+        "cache_read": 1664801,
+        "output": 30222,
+        "llamadas": 15
+      },
+      "tokens_nuevos": 76719,
+      "tokens_ponderados": 375703,
+      "tiempo_activo_s": 237,
+      "tiempo_usuario_s": 12,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 15,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Bash": 8,
+        "Read": 2,
+        "Write": 6,
+        "Edit": 6
+      }
+    },
+    "3": {
+      "tokens_por_modelo": {
+        "principal:claude-opus-5-5": {
+          "input": 54,
+          "cache_creation": 54909,
+          "cache_read": 4007930,
+          "output": 30094,
+          "llamadas": 24
+        }
+      },
+      "tokens_total": {
+        "input": 54,
+        "cache_creation": 54909,
+        "cache_read": 4007930,
+        "output": 30094,
+        "llamadas": 24
+      },
+      "tokens_nuevos": 85057,
+      "tokens_ponderados": 619953,
+      "tiempo_activo_s": 270,
+      "tiempo_usuario_s": 17,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 24,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Grep": 1,
+        "Read": 2,
+        "Bash": 10,
+        "Skill": 3,
+        "Write": 5,
+        "Edit": 22,
+        "PowerShell": 3
+      }
+    }
+  }
+}

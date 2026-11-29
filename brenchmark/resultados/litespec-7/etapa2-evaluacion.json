@@ -1,0 +1,50 @@
+{
+  "corrida": "litespec-7",
+  "etapa": 2,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 39,
+      "failure": 4,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 90.7,
+    "fallos": [
+      "test_e1_indices.test_basic_eq_and_ranges[memory]",
+      "test_e1_indices.test_basic_eq_and_ranges[json]",
+      "test_e1_indices.test_kept_up_to_date_after_writes[memory]",
+      "test_e1_indices.test_kept_up_to_date_after_writes[json]"
+    ]
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 233,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 1,
+    "lineas_agregadas": 511,
+    "lineas_borradas": 0,
+    "archivos_nuevos": 2,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 1,
+    "palabras": 707,
+    "tokens_aprox": 1288,
+    "detalle": [
+      {
+        "archivo": ".litespec\\specs\\indices-secundarios\\spec.md",
+        "palabras": 707
+      }
+    ]
+  }
+}

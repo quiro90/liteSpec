@@ -1,0 +1,113 @@
+{
+  "corrida": "litespec-7",
+  "transcripts": [
+    "C:\\Users\\Juan Quiroga\\.claude\\projects\\C--Users-Juan-Quiroga-Desarrollo-liteSpec-bench-corridas-litespec-7\\fb5e15f5-b6a3-420d-bbdc-507320750749.jsonl"
+  ],
+  "etapas": {
+    "1": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 22,
+          "cache_creation": 42195,
+          "cache_read": 537070,
+          "output": 9222,
+          "llamadas": 9
+        }
+      },
+      "tokens_total": {
+        "input": 22,
+        "cache_creation": 42195,
+        "cache_read": 537070,
+        "output": 9222,
+        "llamadas": 9
+      },
+      "tokens_nuevos": 51439,
+      "tokens_ponderados": 152583,
+      "tiempo_activo_s": 69,
+      "tiempo_usuario_s": 0,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 9,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 0,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Glob": 1,
+        "Read": 4,
+        "Bash": 4,
+        "Write": 2,
+        "Edit": 6
+      }
+    },
+    "2": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 34,
+          "cache_creation": 20189,
+          "cache_read": 1142472,
+          "output": 16594,
+          "llamadas": 14
+        }
+      },
+      "tokens_total": {
+        "input": 34,
+        "cache_creation": 20189,
+        "cache_read": 1142472,
+        "output": 16594,
+        "llamadas": 14
+      },
+      "tokens_nuevos": 36817,
+      "tokens_ponderados": 222487,
+      "tiempo_activo_s": 114,
+      "tiempo_usuario_s": 10,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 14,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Skill": 2,
+        "Read": 2,
+        "Bash": 6,
+        "Write": 3,
+        "Edit": 7
+      }
+    },
+    "3": {
+      "tokens_por_modelo": {
+        "principal:claude-sonnet-5-5": {
+          "input": 32,
+          "cache_creation": 38519,
+          "cache_read": 1896261,
+          "output": 18534,
+          "llamadas": 16
+        }
+      },
+      "tokens_total": {
+        "input": 32,
+        "cache_creation": 38519,
+        "cache_read": 1896261,
+        "output": 18534,
+        "llamadas": 16
+      },
+      "tokens_nuevos": 57085,
+      "tokens_ponderados": 330477,
+      "tiempo_activo_s": 148,
+      "tiempo_usuario_s": 20,
+      "esperas_sospechosas": [],
+      "llamadas_modelo_principal": 16,
+      "subagentes_lanzados": 0,
+      "mensajes_humanos": 1,
+      "preguntas_al_usuario": 0,
+      "herramientas": {
+        "Read": 7,
+        "Skill": 1,
+        "Edit": 6,
+        "Bash": 7,
+        "Grep": 1,
+        "Write": 3,
+        "PowerShell": 3
+      }
+    }
+  }
+}

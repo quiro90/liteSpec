@@ -1,0 +1,57 @@
+{
+  "corrida": "openspec-4",
+  "etapa": 2,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 43,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 310,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 2,
+    "lineas_agregadas": 1317,
+    "lineas_borradas": 0,
+    "archivos_nuevos": 6,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 4,
+    "palabras": 2710,
+    "tokens_aprox": 4490,
+    "detalle": [
+      {
+        "archivo": "openspec\\changes\\add-secondary-indexes\\design.md",
+        "palabras": 675
+      },
+      {
+        "archivo": "openspec\\changes\\add-secondary-indexes\\proposal.md",
+        "palabras": 326
+      },
+      {
+        "archivo": "openspec\\changes\\add-secondary-indexes\\specs\\table-indexes\\spec.md",
+        "palabras": 1451
+      },
+      {
+        "archivo": "openspec\\changes\\add-secondary-indexes\\tasks.md",
+        "palabras": 258
+      }
+    ]
+  }
+}

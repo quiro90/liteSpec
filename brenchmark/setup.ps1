@@ -10,7 +10,7 @@
 #>
 param(
     [int]$Repeticion = 1,
-    [string[]]$Variantes = @('openspec', 'litespec', 'litespec_automode'),
+    [string[]]$Variantes = @('openspec', 'litespec'),
     [string]$Destino = (Join-Path $PSScriptRoot '..\..\liteSpec-bench-corridas'),
     [string]$TinydbTag = 'v4.9.0'
 )

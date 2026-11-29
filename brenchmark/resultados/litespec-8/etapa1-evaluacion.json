@@ -1,0 +1,53 @@
+{
+  "corrida": "litespec-8",
+  "etapa": 1,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 26,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 226,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 1,
+    "lineas_agregadas": 556,
+    "lineas_borradas": 1,
+    "archivos_nuevos": 4,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 3,
+    "palabras": 877,
+    "tokens_aprox": 1587,
+    "detalle": [
+      {
+        "archivo": ".litespec\\specs\\secondary-indexes\\01-index-api.md",
+        "palabras": 178
+      },
+      {
+        "archivo": ".litespec\\specs\\secondary-indexes\\02-write-maintenance.md",
+        "palabras": 154
+      },
+      {
+        "archivo": ".litespec\\specs\\secondary-indexes\\spec.md",
+        "palabras": 545
+      }
+    ]
+  }
+}

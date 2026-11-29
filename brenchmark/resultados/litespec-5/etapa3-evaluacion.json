@@ -1,0 +1,58 @@
+{
+  "corrida": "litespec-5",
+  "etapa": 3,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 57,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 240,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 3,
+    "lineas_agregadas": 819,
+    "lineas_borradas": 5,
+    "archivos_nuevos": 4,
+    "archivos_python_tocados": [
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 3,
+    "palabras": 1317,
+    "tokens_aprox": 2362,
+    "detalle": [
+      {
+        "archivo": ".litespec\\archived\\2611281803-secondary-indexes\\spec.md",
+        "palabras": 1133
+      },
+      {
+        "archivo": ".litespec\\docs\\index.md",
+        "palabras": 16
+      },
+      {
+        "archivo": ".litespec\\docs\\secondary-indexes.md",
+        "palabras": 168
+      }
+    ]
+  },
+  "documentacion": {
+    "usage_menciona_create_index": true,
+    "usage_menciona_search_index": true,
+    "changelog_actualizado": true
+  }
+}

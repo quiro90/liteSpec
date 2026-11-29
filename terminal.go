@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -206,18 +207,6 @@ func (menu terminal) choose(title, description, prompt string, options []string,
 	return index - 1, nil
 }
 
-func (menu terminal) askModel(label, defaultModel string) (string, error) {
-	hint := menu.text("Enter = modelo del cliente", "Enter = client model")
-	if defaultModel != "" {
-		hint = "Enter = " + defaultModel
-	}
-	model, err := menu.ask(fmt.Sprintf("%s [%s]", label, hint))
-	if model == "" {
-		model = defaultModel
-	}
-	return model, err
-}
-
 func (menu terminal) optionsHeight(count int) int {
 	height := min(count+3, 11)
 	if menu.height > 0 {
@@ -226,13 +215,14 @@ func (menu terminal) optionsHeight(count int) int {
 	return height
 }
 
-func (menu terminal) chooseAgents(options []string) ([]int, error) {
+// chooseAgents starts with marked selected; in plain mode Enter keeps them.
+func (menu terminal) chooseAgents(options []string, marked []int) ([]int, error) {
 	title := menu.text("Elegí los agentes que querés instalar", "Choose the agents to install")
 	var choices []int
 	if menu.interactive {
 		items := make([]huh.Option[int], len(options))
 		for i, label := range options {
-			items[i] = huh.NewOption(label, i)
+			items[i] = huh.NewOption(label, i).Selected(slices.Contains(marked, i))
 		}
 		field := huh.NewMultiSelect[int]().Title(title).Description(menu.text(
 			"↑ ↓ Moverse    [Espacio] Marcar    [Enter] Confirmar    [Esc] Cancelar",
@@ -252,9 +242,20 @@ func (menu terminal) chooseAgents(options []string) ([]int, error) {
 	for i, option := range options {
 		fmt.Fprintf(menu.out, "%2d) %s\n", i+1, option)
 	}
-	answer, err := menu.ask(menu.text("Agentes (ej. 1,2,4)", "Agents (e.g. 1,2,4)"))
+	prompt := menu.text("Agentes (ej. 1,2,4)", "Agents (e.g. 1,2,4)")
+	if len(marked) > 0 {
+		numbers := make([]string, len(marked))
+		for i, index := range marked {
+			numbers[i] = strconv.Itoa(index + 1)
+		}
+		prompt += fmt.Sprintf(menu.text(" [Enter = %s]", " [Enter = %s]"), strings.Join(numbers, ","))
+	}
+	answer, err := menu.ask(prompt)
 	if err != nil {
 		return nil, err
+	}
+	if answer == "" && len(marked) > 0 {
+		return slices.Clone(marked), nil
 	}
 	selected := make([]bool, len(options))
 	for number := range strings.SplitSeq(answer, ",") {

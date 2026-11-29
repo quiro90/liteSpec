@@ -9,8 +9,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 )
@@ -18,11 +18,11 @@ import (
 const sourceTree = "lite.spec.steps"
 const installLock = ".litespec-install.lock"
 
-func installedSkillDestinations(root *os.Root) []string {
+func installedSkillDestinations(root *os.Root, clients []agent) []string {
 	files, _ := fs.Glob(packageFiles, sourceTree+"/*/*.md")
 	var installed []string
 	checked := make(map[string]bool)
-	for _, agent := range agents {
+	for _, agent := range clients {
 		if checked[agent.skills] {
 			continue
 		}
@@ -41,54 +41,31 @@ func installedSkillDestinations(root *os.Root) []string {
 	return installed
 }
 
-type agentInstallation struct {
-	agent    agent
-	mode     string
-	profiles []fileChange
-}
-
-func install(root *os.Root, menu terminal, selected []agent, executable string) (err error) {
-	var skills, allProfiles []fileChange
+// install writes the skills of the selected clients and removes profiles left
+// by older versions. Clients in previous that are no longer selected lose their
+// skills when no selected client shares the folder.
+func install(root *os.Root, menu terminal, s scope, clients, selected []agent, previous []string, executable string) (err error) {
+	var skills []fileChange
 	var folders, destinations []string
-	installations := make([]agentInstallation, 0, len(selected))
-	planned := make(map[string]bool)
-	delegation := make(map[string]bool)
 	for _, agent := range selected {
-		if !planned[agent.skills] {
-			planned[agent.skills] = true
+		if !slices.Contains(destinations, agent.skills) {
 			destinations = append(destinations, agent.skills)
 		}
-		if len(selected) > 1 && agent.profiles != "" {
-			fmt.Fprintln(menu.out)
-			menu.status("◆", "#FA8072", fmt.Sprintf(menu.text("Configurando %s", "Configuring %s"), agent.name))
-		}
-		mode, profiles, err := agent.configure(root, menu, delegation, selected)
+	}
+	for _, destination := range destinations {
+		changes, skillFolders, err := skillChanges(destination)
 		if err != nil {
 			return err
 		}
-		installations = append(installations, agentInstallation{agent, mode, profiles})
-		allProfiles = append(allProfiles, profiles...)
+		skills = append(skills, changes...)
+		folders = append(folders, skillFolders...)
 	}
 
-	// The rule is written with the skills that link to it, once per destination.
-	for _, destination := range destinations {
-		enabled, configured := delegation[destination]
-		if !configured {
-			// A classic-only client keeps the choice of a Delegation client sharing its folder.
-			if enabled, err = delegationDefault(root, menu, destination); err != nil {
-				return err
-			}
+	var dropped []agent
+	for _, a := range clients {
+		if slices.Contains(previous, a.name) && !slices.ContainsFunc(selected, func(chosen agent) bool { return chosen.name == a.name }) {
+			dropped = append(dropped, a)
 		}
-		rule, err := delegationChanges(destination, enabled)
-		if err != nil {
-			return err
-		}
-		changes, skillFolders, err := skillChanges(destination, enabled)
-		if err != nil {
-			return err
-		}
-		skills = append(append(skills, rule...), changes...)
-		folders = append(folders, skillFolders...)
 	}
 
 	if err := root.Mkdir(installLock, 0o755); err != nil {
@@ -103,26 +80,59 @@ func install(root *os.Root, menu terminal, selected []agent, executable string) 
 	defer func() { err = errors.Join(err, root.Remove(installLock)) }()
 
 	// Check every destination before replacing any installed file.
-	if _, err := checkPath(root, ".litespec", true, false, menu.language); err != nil {
-		return err
+	if s == scopeProject {
+		if _, err := checkPath(root, ".litespec", true, false, menu.language); err != nil {
+			return err
+		}
 	}
-	for _, change := range append(skills, allProfiles...) {
+	for _, change := range skills {
 		if _, err := checkPath(root, change.name, false, change.remove, menu.language); err != nil {
 			return err
 		}
 	}
-	if err := root.MkdirAll(".litespec", 0o755); err != nil {
-		return err
+	if s == scopeProject {
+		if err := root.MkdirAll(".litespec", 0o755); err != nil {
+			return err
+		}
+	}
+	// Every installation starts from empty LiteSpec folders, without profiles.
+	for _, destination := range destinations {
+		if _, err := clearSkills(root, destination, menu.language); err != nil {
+			return err
+		}
+	}
+	for _, a := range selected {
+		if _, err := clearProfiles(root, a, menu.language); err != nil {
+			return err
+		}
+	}
+	for _, a := range dropped {
+		removed, err := clearProfiles(root, a, menu.language)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(destinations, a.skills) {
+			if _, err := clearSkills(root, a.skills, menu.language); err != nil {
+				return err
+			}
+		}
+		menu.status("−", "#FA8072", fmt.Sprintf(menu.text("%s desinstalado (perfiles eliminados: %d).", "%s uninstalled (profiles removed: %d)."), a.name, removed))
 	}
 	for _, change := range skills {
 		if _, err := applyChange(root, change, menu.language); err != nil {
 			return err
 		}
 	}
-	for _, installation := range installations {
-		if err := installation.applyProfiles(root, menu); err != nil {
-			return err
+	for _, a := range selected {
+		fmt.Fprintf(menu.out, menu.text("Agente: %s\n", "Agent: %s\n"), a.name)
+		menu.status("✓", "#64C49D", fmt.Sprintf(menu.text("Skills copiadas y verificadas en %s.", "Skills copied and verified in %s."), filepath.Join(root.Name(), a.skills)))
+		if a.name == "Zed" {
+			fmt.Fprintln(menu.out, menu.text("Zed usa el flujo normal y conserva la configuración de Codex.", "Zed uses the standard workflow and preserves the Codex configuration."))
 		}
+	}
+	if s == scopeUser {
+		fmt.Fprintln(menu.out, menu.text("Abrí una nueva sesión del agente para cargar las skills.", "Start a new agent session to load the skills."))
+		return nil
 	}
 	ignoreEntries, err := askGitignore(root, menu, destinations, folders, executable)
 	if err != nil && !errors.Is(err, installationCancelled(menu.language)) {
@@ -141,57 +151,18 @@ func install(root *os.Root, menu terminal, selected []agent, executable string) 
 		}
 		fmt.Fprintf(menu.out, menu.text(".gitignore: %d reglas añadidas.\n", ".gitignore: %d rules added.\n"), count)
 	}
-	fmt.Fprintln(menu.out, menu.text("Abrí una nueva sesión del agente para aplicar el modo.", "Start a new agent session to apply the selected mode."))
+	fmt.Fprintln(menu.out, menu.text("Abrí una nueva sesión del agente para cargar las skills.", "Start a new agent session to load the skills."))
 	return nil
 }
 
-func (installation agentInstallation) applyProfiles(root *os.Root, menu terminal) error {
-	agent, mode := installation.agent, installation.mode
-	var created, replaced, removed int
-	for _, change := range installation.profiles {
-		existed, err := applyChange(root, change, menu.language)
-		if err != nil {
-			return err
-		}
-		switch {
-		case change.remove && existed:
-			removed++
-		case !change.remove && existed:
-			replaced++
-		case !change.remove:
-			created++
-		}
-	}
-	fmt.Fprintf(menu.out, menu.text("Agente: %s | Modo: %s\n", "Agent: %s | Mode: %s\n"), agent.name, mode)
-	menu.status("✓", "#64C49D", fmt.Sprintf(menu.text("Skills copiadas y verificadas en %s.", "Skills copied and verified in %s."), filepath.Join(root.Name(), agent.skills)))
-	fmt.Fprintf(menu.out, menu.text(
-		"Archivos de configuración: creados=%d; reemplazados=%d; eliminados=%d.\n",
-		"Configuration files: created=%d; replaced=%d; removed=%d.\n",
-	), created, replaced, removed)
-	if agent.name == "Zed" {
-		fmt.Fprintln(menu.out, menu.text("Zed usa el flujo normal y conserva la configuración de Codex.", "Zed uses the standard workflow and preserves the Codex configuration."))
-	}
-	if strings.HasPrefix(mode, menu.text("Adaptive experimental", "Experimental Adaptive")) {
-		fmt.Fprintf(menu.out, menu.text(
-			"Configuración: %s. Confirmá en el cliente que se cargaron los modelos.\n",
-			"Configuration: %s. Check in your client that the models loaded.\n",
-		), filepath.Join(root.Name(), agent.profiles))
-	}
-	return nil
-}
-
-const delegationInstruction = "Read the [delegation rules](../litespec-shared/delegation.md) before gathering evidence."
-
-var delegationLine = regexp.MustCompile("(?m)^" + regexp.QuoteMeta(delegationInstruction) + `\r?(?:\n|$)`)
-
-func skillChanges(destination string, delegationEnabled bool) ([]fileChange, []string, error) {
+func skillChanges(destination string) ([]fileChange, []string, error) {
 	var changes []fileChange
 	var folders []string
 	err := fs.WalkDir(packageFiles, sourceTree, func(name string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if name == sourceTree || name == path.Join(sourceTree, delegationRule) {
+		if name == sourceTree {
 			return nil
 		}
 		target := path.Join(destination, strings.TrimPrefix(name, sourceTree+"/"))
@@ -201,21 +172,12 @@ func skillChanges(destination string, delegationEnabled bool) ([]fileChange, []s
 		}
 		data, err := packageFiles.ReadFile(name)
 		if err == nil {
-			if !delegationEnabled && entry.Name() == "SKILL.md" {
-				data = delegationLine.ReplaceAll(data, nil)
-			}
 			changes = append(changes, fileChange{name: target, content: data})
 		}
 		return err
 	})
-	for _, name := range retiredSkillFiles {
-		changes = append(changes, fileChange{name: path.Join(destination, name), remove: true})
-	}
 	return changes, folders, err
 }
-
-// Package files from earlier versions that a reinstall removes.
-var retiredSkillFiles = []string{"litespec-shared/easy-worker.md"}
 
 // Walk each component so existing links (including Windows junctions) are
 // rejected even if their targets are inside the project.

@@ -1,0 +1,72 @@
+{
+  "corrida": "litespec-3",
+  "etapa": 3,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 57,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 439,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 4,
+    "lineas_agregadas": 1710,
+    "lineas_borradas": 21,
+    "archivos_nuevos": 8,
+    "archivos_python_tocados": [
+      "tests/test_index_search.py",
+      "tests/test_indexes.py",
+      "tinydb/queries.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 6,
+    "palabras": 2675,
+    "tokens_aprox": 4919,
+    "detalle": [
+      {
+        "archivo": ".litespec\\archived\\2611291315-secondary-indexes\\01-indice-simple-perezoso.md",
+        "palabras": 302
+      },
+      {
+        "archivo": ".litespec\\archived\\2611291315-secondary-indexes\\02-indices-compuestos.md",
+        "palabras": 253
+      },
+      {
+        "archivo": ".litespec\\archived\\2611291315-secondary-indexes\\03-search-transparente.md",
+        "palabras": 490
+      },
+      {
+        "archivo": ".litespec\\archived\\2611291315-secondary-indexes\\spec.md",
+        "palabras": 1228
+      },
+      {
+        "archivo": ".litespec\\docs\\index.md",
+        "palabras": 19
+      },
+      {
+        "archivo": ".litespec\\docs\\tinydb-indexes.md",
+        "palabras": 383
+      }
+    ]
+  },
+  "documentacion": {
+    "usage_menciona_create_index": true,
+    "usage_menciona_search_index": true,
+    "changelog_actualizado": true
+  }
+}

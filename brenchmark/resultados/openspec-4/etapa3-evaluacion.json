@@ -1,0 +1,67 @@
+{
+  "corrida": "openspec-4",
+  "etapa": 3,
+  "tests_ocultos": {
+    "totales": {
+      "ok": 57,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "suite_del_repo": {
+    "totales": {
+      "ok": 361,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1
+    },
+    "porcentaje_ok": 100.0,
+    "fallos": []
+  },
+  "diff": {
+    "archivos_modificados": 3,
+    "lineas_agregadas": 2056,
+    "lineas_borradas": 9,
+    "archivos_nuevos": 8,
+    "archivos_python_tocados": [
+      "tests/test_index_search.py",
+      "tests/test_indexes.py",
+      "tinydb/table.py"
+    ]
+  },
+  "specs": {
+    "archivos": 5,
+    "palabras": 5857,
+    "tokens_aprox": 9463,
+    "detalle": [
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\design.md",
+        "palabras": 1085
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\proposal.md",
+        "palabras": 384
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\specs\\table-indexes\\spec.md",
+        "palabras": 2003
+      },
+      {
+        "archivo": "openspec\\changes\\archive\\2026-11-29-add-secondary-indexes\\tasks.md",
+        "palabras": 383
+      },
+      {
+        "archivo": "openspec\\specs\\table-indexes\\spec.md",
+        "palabras": 2002
+      }
+    ]
+  },
+  "documentacion": {
+    "usage_menciona_create_index": true,
+    "usage_menciona_search_index": true,
+    "changelog_actualizado": true
+  }
+}

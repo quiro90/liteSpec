@@ -6,21 +6,27 @@ Especificaciones breves y claras para trabajar con agentes de IA consumiendo poc
 
 La documentación generada sigue el mismo objetivo: mínima, organizada por temas y útil para continuar sin reconstruir conversaciones.
 
-> **Experimental.** LiteSpec en su conjunto es experimental: el flujo, Adaptive, la delegación y el instalador pueden cambiar entre versiones y no están validados en todos los clientes. Revisa las specs, los cambios y las comprobaciones que produzca el agente antes de confiar en ellos.
+> **Experimental.** LiteSpec en su conjunto es experimental: el flujo y el instalador pueden cambiar entre versiones y no están validados en todos los clientes. Revisa las specs, los cambios y las comprobaciones que produzca el agente antes de confiar en ellos.
 
 ## Benchmark
 
-Un benchmark básico comparó LiteSpec con [OpenSpec](https://github.com/Fission-AI/OpenSpec), que lo inspiró: la misma tarea sobre tinydb con un cambio de decisión a mitad de camino, el mismo modelo (Claude Sonnet) y 57 tests ocultos.
+LiteSpec v0.1.9 y [OpenSpec](https://github.com/Fission-AI/OpenSpec), que lo inspiró, resolvieron la misma tarea sobre tinydb (con un cambio de decisión a mitad de camino) con el mismo resultado. LiteSpec lo hizo más rápido, con menos de la mitad de texto de especificación y con un costo igual o menor.
 
-| | OpenSpec | LiteSpec Clásico | **LiteSpec Adaptive** |
-|---|---|---|---|
-| Tests ocultos | 57/57 | 57/57 | **57/57** |
-| Costo (USD) | 1,52 | 1,58 | **1,27 (−16 %)** |
-| Tokens nuevos | 181.8K | 176.9K | **150.4K (−17 %)** |
-| Texto de spec (palabras) | 3.479 | 991 (−72 %) | **1.317 (−62 %)** |
-| Tiempo del agente | 7m01s | 8m13s | **6m54s** |
+| Con Sonnet | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 6m30s | **5m43s (−12 %)** |
+| Costo (USD) | 1,42 | **1,20 (−15 %)** |
+| Texto de spec (palabras) | 2.960 | **1.197 (−60 %)** |
 
-[Resultados completos y método](brenchmark/RESULTADOS.md). La muestra es chica: tómalo como orientación.
+| Con Opus | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 11m34s | **10m54s (−6 %)** |
+| Costo (USD) | 4,44 | **4,40 (−1 %)** |
+| Texto de spec (palabras) | 5.509 | **2.885 (−48 %)** |
+
+[Resultados completos y método](brenchmark/RESULTADOS.md). Es un benchmark simple, de una sola tarea: tómalo como un indicio.
 
 ## Compilar y publicar
 
@@ -80,7 +86,7 @@ GitHub Actions ejecuta `go test` y `go vet` en Windows, macOS y Linux. Si pasan 
 
 ## Flujo
 
-El instalador ofrece **Clásico** para todos los agentes y **Adaptive experimental** para Codex, Claude Code, GitHub Copilot, Cursor, OpenCode, Gemini CLI, Antigravity y Qwen Code. Adaptive está en una etapa inicial de pruebas en todos los clientes compatibles. En ambos modos cada paso entrega un resultado comprobable. En Adaptive, el principal separa el trabajo comprobable por partes, delega los pasos fáciles y medios y verifica los resultados. [Opciones del instalador](#elección-del-modo-en-el-instalador)
+Cada paso entrega un resultado comprobable y lo ejecuta la misma sesión que planificó el cambio.
 
 1. **Explore:** inspeccionar lo relevante y confirmar objetivo y alcance.
 2. **Propose:** preparar `spec.md` como índice y pasos con contexto, tareas y comprobaciones. Un cambio pequeño puede usar un solo archivo.
@@ -99,6 +105,8 @@ Antes de archivar se comprueban tareas, aceptación, integración, compatibilida
 
 **Verify (opcional):** usa `litespec-verify` para tareas seleccionadas, un paso o todo el cambio activo. Registra evidencia y comprobaciones pendientes sin implementar correcciones ni archivar; Apply sigue verificando su propio trabajo. Usa `litespec-archive` para documentación y cierre; la implementación pendiente impide archivar y se informa sin ejecutarla. Las entregas documentales explícitas siguen en Apply; la consolidación de notas corresponde a Archive.
 
+**Un solo SPEC activo por proyecto (opcional).** Crea el directorio `.litespec/serial/` antes de iniciar sesiones en esa copia del proyecto. La primera sesión adquiere el turno durante su invocación. Si hay competencia, la otra sesión informa y cede. Cuando esa sesión devuelve el control, otra sesión puede retomar el SPEC activo. Para abrir uno nuevo hay que archivar el anterior. Tras una interrupción, consulta la nota de propietario y confirma que esa sesión se detuvo antes de retirar manualmente `.litespec/serial/busy/`. Para desactivar la opción, quita el directorio serial vacío cuando no haya actividad.
+
 ## Instalar
 
 Descarga el paquete de tu sistema y arquitectura desde [GitHub Releases](https://github.com/quiro90/liteSpec/releases), extráelo una vez y guarda el ejecutable donde te resulte cómodo. En los nombres de descarga, `darwin` corresponde a macOS, `amd64` a x64 y `arm64` a ARM64 (incluido Apple Silicon). El binario trae todas las skills y funciona sin conexión. Para usarlo no hace falta instalar Go, Node ni Python.
@@ -115,92 +123,50 @@ En Linux o macOS:
 ~/bin/litespec
 ```
 
-Usa la ruta donde guardaste el ejecutable. Si lo agregas al `PATH`, basta con `litespec`. Para usar opciones del instalador, escribe el subcomando `init`. Por ejemplo, `litespec init --project "ruta al proyecto"` instala en otra carpeta. Para consultar la versión, usa `litespec --version`.
+Usa la ruta donde guardaste el ejecutable. Si lo agregas al `PATH`, basta con `litespec`. Para usar opciones del instalador, escribe el subcomando `init`. Por ejemplo, `litespec init --project "ruta al proyecto"` instala en otra carpeta, `litespec init --global` instala para todos tus proyectos y `litespec init --uninstall` quita todas las instalaciones detectadas. Para consultar la versión, usa `litespec --version`.
 
 En una terminal interactiva, elige primero español o inglés. En el menú de agentes, usa ↑ y ↓ para moverte, **Espacio** para marcar o desmarcar, **Enter** para confirmar y **Esc** para cancelar. Ejecuta `litespec init --lang es` o `litespec init --lang en` para saltar la elección de idioma. Con entrada redirigida o `litespec init --plain`, escribe un número o varios separados por comas, como `1,2,4`.
 
-Antes del menú de agentes, el instalador muestra la versión del ejecutable en uso y las carpetas del proyecto que ya contienen skills de LiteSpec. Si eliges un agente que usa una de esas carpetas, el instalador actualiza los archivos del paquete y ajusta los perfiles de LiteSpec de ese agente según tus opciones. Se conservan los archivos adicionales y los datos de `.litespec/`.
+Después del idioma, el instalador informa lo que encontró: la instalación global, la de este proyecto y cuántos proyectos hay registrados. Luego pregunta dónde instalar:
 
-Puedes instalar LiteSpec para varios agentes en una sola pasada. El instalador pide el modo y la configuración de cada agente que ofrezca esas opciones. La instalación es local al proyecto:
+- **Solo este proyecto:** las skills van a las carpetas del proyecto de la tabla.
+- **Para todos mis proyectos (usuario):** las skills van a las carpetas de usuario de cada agente dentro de tu home (`~`).
+- **Desinstalar de todos los lugares detectados:** aparece solo si se encontró algo. Quita LiteSpec de las carpetas globales y de cada proyecto registrado, y conserva los datos de `.litespec/` de cada proyecto y tus demás skills.
 
-| Agente | Destino | Adaptativo | Delegación |
-|---|---|:---:|:---:|
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | ✅ exp. | ✅ exp. |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | ✅ exp. | ✅ exp. |
-| [GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | `.github/skills/` | ✅ exp. | ✅ exp. |
-| [Cursor](https://cursor.com/docs/skills) | `.cursor/skills/` | ✅ exp. | ✅ exp. |
-| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` | ✅ exp. | ✅ exp. |
-| [Qoder CLI](https://docs.qoder.com/cli/Skills) | `.qoder/skills/` | — | — |
-| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/` | ✅ exp. | ✅ exp. |
-| [Antigravity (App / CLI)](https://antigravity.google/docs/skills) | `.agents/skills/` | ✅ exp. | ✅ exp. |
-| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `.qwen/skills/` | ✅ exp. | ✅ exp. |
-| [Cline](https://docs.cline.bot/customization/skills) | `.cline/skills/` | — | — |
-| [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations) | `.devin/skills/` | — | — |
-| [ADE](https://github.com/arul28/ADE/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.ade/skills/` | — | — |
-| [Zed Agent](https://zed.dev/docs/ai/skills) | `.agents/skills/` | — | — |
-| MiniMax Code | `.minimax/skills/` | — | — |
+Con `--project` o `--global` se omite esta pregunta. En el menú de agentes vienen marcados los ya instalados en el alcance elegido, y los instalados en el otro alcance llevan la etiqueta `[global]` o `[en el proyecto]`. Los dos alcances pueden convivir; si están ambos, el agente puede ver las dos copias.
 
-Codex, Antigravity y Zed comparten `.agents/skills/` y la preferencia de Delegación. Zed requiere un proyecto de confianza. Para agentes externos dentro de Zed, elige su propia opción del instalador. ADE usa aquí skills del proyecto, no su directorio interno resources/agent-skills.
+Cada ejecución reinstala desde cero: borra las carpetas de LiteSpec (`litespec-*`) de cada agente elegido y escribe las nuevas. También quita los perfiles de subagente `litespec-*` que hayan dejado versiones anteriores. Desmarcar un agente instalado lo desinstala. Se conservan las demás skills, los demás perfiles y `.litespec/`.
 
-Se copian las seis skills y las reglas compartidas. LICENSE permanece en la raíz del repositorio. Las reglas se cargan por necesidad: `protocol.md` para todas las skills, `specification.md` al definir especificaciones, `steps.md` al escribir o revisar pasos, `revision.md` al ajustar cambios, `verification.md` al comprobar resultados, `documentation.md` al consolidar notas y `closure.md` al archivar. En Adaptive, `adaptive-plan.md` al clasificar pasos, `adaptive-apply.md` al ejecutarlos y `executor.md` para los ejecutores fáciles y medios; `serial.md` solo si existe `.litespec/serial/`. No se lee toda la carpeta por defecto. Al reinstalar se reemplazan solo los archivos enumerados del paquete en las siete carpetas de LiteSpec; se conservan archivos adicionales y otras skills. Los enlaces o conflictos entre archivos y carpetas en el destino detienen la instalación antes del reemplazo.
+Cada instalación queda registrada en `~/.litespec/installs.json` (alcance, ruta, agentes y versión). Ese registro es el que permite que la opción de desinstalar encuentre tus proyectos; si un proyecto registrado ya no existe, se avisa y se quita del registro.
 
-El instalador crea `.litespec/` vacía si no existe y conserva su contenido si ya existe. El agente crea `specs/`, `docs/` y `archived/` según se necesiten al trabajar; el impacto documental siempre se evalúa antes de cerrar.
+Puedes instalar LiteSpec para varios agentes en una sola pasada:
 
-Si ya existe un `.gitignore`, al terminar la instalación verás una sola pregunta para excluir las skills de LiteSpec que acabas de instalar. Si el ejecutable está en la raíz del proyecto, puedes excluir solo las skills, solo el ejecutable o ambos. Enter conserva el archivo. Se mantienen las reglas existentes y el estado de los archivos ya versionados. Puedes reutilizar el mismo binario en otros proyectos.
+| Agente | Proyecto | Global (`~/`) |
+|---|---|---|
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `.agents/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `.claude/skills/` |
+| [GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | `.github/skills/` | `.copilot/skills/` |
+| [Cursor](https://cursor.com/docs/skills) | `.cursor/skills/` | `.cursor/skills/` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` | `.config/opencode/skills/` |
+| [Qoder CLI](https://docs.qoder.com/cli/Skills) | `.qoder/skills/` | `.qoder/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/` | `.gemini/skills/` |
+| [Antigravity (App / CLI)](https://antigravity.google/docs/skills) | `.agents/skills/` | `.gemini/config/skills/` |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `.qwen/skills/` | `.qwen/skills/` |
+| [Cline](https://docs.cline.bot/customization/skills) | `.cline/skills/` | `.cline/skills/` |
+| [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations) | `.devin/skills/` | `.agents/skills/` |
+| [ADE](https://github.com/arul28/ADE/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.ade/skills/` | — |
+| [Zed Agent](https://zed.dev/docs/ai/skills) | `.agents/skills/` | `.agents/skills/` |
+| MiniMax Code | `.minimax/skills/` | `.agents/skills/` |
+
+En el proyecto, Codex, Antigravity y Zed comparten `.agents/skills/`; en global, Codex, Devin Local, Zed y MiniMax Code comparten `~/.agents/skills/`. ADE no tiene una carpeta global conocida, así que solo se ofrece por proyecto. Zed requiere un proyecto de confianza. Para agentes externos dentro de Zed, elige su propia opción del instalador. ADE usa aquí skills del proyecto, no su directorio interno resources/agent-skills.
+
+Se copian las seis skills y las reglas compartidas. LICENSE permanece en la raíz del repositorio. Las reglas se cargan por necesidad: `protocol.md` para todas las skills, `specification.md` al definir especificaciones, `steps.md` al escribir o revisar pasos, `revision.md` al ajustar cambios, `verification.md` al comprobar resultados, `documentation.md` al consolidar notas y `closure.md` al archivar. `serial.md` se lee solo si existe `.litespec/serial/`. No se lee toda la carpeta por defecto. Los enlaces o conflictos entre archivos y carpetas en el destino detienen la instalación antes del reemplazo.
+
+En un proyecto, el instalador crea `.litespec/` vacía si no existe y conserva su contenido si ya existe. Una instalación global no la crea: el agente la crea en cada proyecto al empezar a trabajar. El agente crea `specs/`, `docs/` y `archived/` según se necesiten al trabajar; el impacto documental siempre se evalúa antes de cerrar.
+
+En instalaciones por proyecto, si ya existe un `.gitignore`, al terminar la instalación verás una sola pregunta para excluir las skills de LiteSpec que acabas de instalar. Si el ejecutable está en la raíz del proyecto, puedes excluir solo las skills, solo el ejecutable o ambos. Enter conserva el archivo. Se mantienen las reglas existentes y el estado de los archivos ya versionados. Puedes reutilizar el mismo binario en otros proyectos.
 
 Abre una nueva sesión del agente y pide: **«Usa litespec-explore para [tu cambio]»**. Después continúa con `litespec-propose` y `litespec-apply`; puedes pedir un paso concreto o todos los pendientes. Finaliza con `litespec-archive`. Un pedido explícito y claro puede resolver Explore sin otra confirmación; las preguntas materiales pendientes requieren respuesta. Confirmar solo el alcance no autoriza la implementación.
-
-## Elección del modo en el instalador
-
-Los clientes con Delegación en la tabla anterior ofrecen dos opciones independientes. En GitHub Copilot se aplica a VS Code y Copilot CLI.
-
-| Pregunta | Opciones |
-|---|---|
-| Ejecución de pasos | **1 Clásico** (Enter) o **2 Adaptive experimental**. En Adaptive, los pasos `easy` son mecánicos y los `medium` implementan lógica con comportamiento, interfaces y comprobaciones definidos. El principal resuelve los pasos `hard` cuando queda por decidir el comportamiento, una interfaz o la estrategia. |
-| Delegación | **1 Desactivada** o **2 Permitir búsquedas con subagentes** durante Explore, Propose y Modify. El principal decide el alcance y el diseño. Enter conserva la elección del destino de skills. Por defecto está desactivada. |
-
-Ambas opciones pueden combinarse. Delegación se aplica cuando el principal ejecuta Explore, Propose o Modify; las revisiones que Apply resuelve por su cuenta no la usan, así que invoca `litespec-modify` para una revisión más grande. Adaptive solo decide quién ejecuta los pasos durante Apply.
-
-Qoder CLI, Cline, Devin Local, ADE, Zed y MiniMax Code usan Clásico. Cada ejecución del instalador regenera los archivos de configuración de las opciones elegidas y borra los que dejaron de elegirse; solo toca esos archivos exactos, así que sus ediciones manuales se reemplazan y los demás agentes se conservan. Adaptive pregunta por el modelo del ejecutor y, cuando corresponde, el esfuerzo. Abre una sesión nueva para cargarlos.
-
-Consulta los valores predeterminados del instalador y las opciones de modelo para los ejecutores Adaptive. [Reconfigurar perfiles](#reconfigurar-perfiles)
-
-Explore registra los contratos, patrones y ejemplos de aceptación. Propose agrupa código, pruebas y documentación que entregan el mismo resultado. En Adaptive cada paso indica un nivel, por ejemplo `Execution: medium`, y una revisión focalizada si corresponde. Separa los resultados comprobables y enlaza los pasos que dependen de ellos. Una vez resuelta una decisión difícil, vuelve a clasificar la implementación pendiente. Apply completa las fases pendientes si se invoca directamente y despacha un paso delegable a la vez. Verify comprueba alcance, evidencia vigente y fronteras de riesgo, incluso si se invoca por separado.
-
-Para comparar los modos, parte de la misma revisión con los mismos requisitos, controles y configuración de roles. Cuenta desde Explore hasta la aceptación final. Compara cuota del principal por cambio aceptado, tiempo, correcciones y regresiones. Cada paso Adaptive registra `Executed:` (executor, principal o executor-then-principal) y su número de correcciones. Si el cliente oculta el consumo por modelo, deja ese dato como desconocido.
-
-**Un solo SPEC activo por proyecto (opcional).** Crea el directorio `.litespec/serial/` antes de iniciar sesiones en esa copia del proyecto. El primer principal adquiere el turno durante su invocación. Si hay competencia, la otra sesión informa y cede. Cuando el principal devuelve el control, otra sesión puede retomar el SPEC activo. Para abrir uno nuevo hay que archivar el anterior. Tras una interrupción, consulta la nota de propietario y confirma que todos los ejecutores se detuvieron antes de retirar manualmente `.litespec/serial/busy/`. Para desactivar la opción, quita el directorio serial vacío cuando no haya actividad.
-
-### Reconfigurar perfiles
-
-En la instalación, Enter acepta el valor que muestra la pregunta del modelo. LiteSpec escribe el perfil local. El cliente determina qué modelos están disponibles para tu sesión y tu cuenta.
-
-#### Codex y Claude Code
-
-| Modo y perfil | Codex | Claude Code |
-|---|---|---|
-| Adaptive · Fácil (`easy`) | `gpt-6-luna` | `haiku` |
-| Adaptive · Medio (`medium`) | `gpt-6.2-sol` | `sonnet` |
-
-El instalador sugiere `gpt-6.2-astra` para la sesión principal de Codex y `opus` para la de Claude Code. Elige ese modelo en el cliente. Pulsar Enter en la pregunta de esfuerzo del ejecutor guarda `medium`. Puedes elegir otro nivel compatible con el modelo o escribir `inherit` para omitir el campo de esfuerzo. En la pregunta del modelo, `inherit` omite el campo en Codex y escribe `model: 'inherit'` en Claude Code. Claude Code resuelve los alias `haiku`, `sonnet` y `opus` según tu configuración. [Catálogo de modelos de OpenAI](https://developers.openai.com/api/docs/models) · [Subagentes de Claude Code](https://code.claude.com/docs/en/sub-agents)
-
-Edita cada perfil en `.codex/agents/` o `.claude/agents/`. Define `model` y un esfuerzo compatible mediante `model_reasoning_effort` (Codex) o `effort` (Claude). Los campos omitidos usan los valores predeterminados del cliente. Claude también acepta `model: inherit`. Para desactivar Adaptive manualmente en Codex o Claude Code, borra los perfiles `litespec-easy` y `litespec-medium`. Al reinstalar se eliminan el perfil retirado `litespec-very-easy`, el nombre anterior `litespec-easy` del ejecutor único y `easy-worker.md`. Ejecutar de nuevo el instalador regenera estos perfiles y reemplaza las ediciones manuales.
-
-#### Ejecutor compartido para pasos fáciles y medios
-
-Gemini CLI, Google Antigravity y GitHub Copilot usan un solo perfil llamado `litespec-executor` en Adaptive experimental. El marcador `litespec-shared/adaptive-active.md` identifica al cliente que lo invoca. Al pasar a Clásico se eliminan el ejecutor y el marcador.
-
-| Cliente | Valor predeterminado al pulsar Enter | Selección del modelo |
-|---|---|---|
-| Gemini CLI | Escribe `gemini-4-hydrogen` | Si tu sesión de Gemini CLI no tiene acceso a Hydrogen, escribe `inherit` para usar el modelo de la sesión o elige el identificador de un modelo disponible. El perfil está en `.gemini/agents/litespec-executor.md`. |
-| Google Antigravity (App / CLI) | `flash` | Elige `flash`, `pro` o `inherit`. Para usar Hydrogen explícitamente, selecciónalo en la sesión y elige `inherit` para el ejecutor. El perfil está en `.agents/agents/litespec-executor.md`. |
-| GitHub Copilot | Omite `model` | Para elegir un modelo en VS Code, usa el valor que sugiere el autocompletado de `model` para el entorno de ejecución activo. En Copilot CLI, usa el identificador del modelo. El perfil está en `.github/agents/litespec-executor.agent.md`. |
-
-[Subagentes de Gemini CLI](https://geminicli.com/docs/core/subagents/) · [Subagentes de Google Antigravity](https://antigravity.google/docs/subagents?app=cli) · [Preferencias de modelo en VS Code](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference#_model-preferences) · [Agentes personalizados en Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli)
-
-#### Delegación
-
-Al habilitar Delegación se instala `litespec-shared/delegation.md` y se conserva su enlace directo en Explore, Propose y Modify. Al deshabilitarla, el instalador quita el archivo y el enlace de las skills instaladas. En una carpeta compartida el instalador pregunta una sola vez, indica a qué clientes se aplica la elección, y reinstalar solo Zed la conserva. La actualización conserva como opción inicial el estado del antiguo AutoMode y retira su marcador. Al reinstalar Codex o Claude Code se eliminan los perfiles `litespec-search`, `litespec-plan` y `litespec-research` del cliente seleccionado; reinstalar solo Antigravity o Zed deja los de Codex, que nada usa y puedes borrar. El instalador quita el enlace solo si coincide con el texto incluido, así que una línea del enlace editada a mano en una skill instalada puede quedar tras desactivar Delegación. Abre una sesión nueva para aplicar la elección.
 
 ## Numeración de versiones
 

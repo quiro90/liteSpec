@@ -4,23 +4,27 @@
 
 ## Resumen
 
-Misma tarea (índices en tinydb, con un cambio de decisión a mitad de camino), mismo modelo (Claude Sonnet) y 57 tests ocultos. Las tres variantes resolvieron todo; LiteSpec Adaptive lo hizo con el menor costo y menos texto de especificación.
+LiteSpec v0.1.9 y [OpenSpec](https://github.com/Fission-AI/OpenSpec) resolvieron la misma tarea con el mismo resultado: 57 de 57 tests ocultos en todas las corridas. LiteSpec lo hizo **más rápido, con menos de la mitad de texto de especificación y con un costo igual o menor**.
 
-| | OpenSpec | LiteSpec Clásico | **LiteSpec Adaptive** |
-|---|---|---|---|
-| Tests ocultos | 57/57 | 57/57 | **57/57** |
-| Costo (USD) | 1,52 | 1,58 | **1,27 (−16 %)** |
-| Tokens nuevos | 181.8K | 176.9K | **150.4K (−17 %)** |
-| Texto de spec (palabras) | 3.479 | 991 (−72 %) | **1.317 (−62 %)** |
-| Tiempo del agente | 7m01s | 8m13s | **6m54s** |
+| Con Sonnet | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 6m30s | **5m43s (−12 %)** |
+| Costo (USD) | 1,42 | **1,20 (−15 %)** |
+| Tokens nuevos | 174K | **143K (−18 %)** |
+| Texto de spec (palabras) | 2.960 | **1.197 (−60 %)** |
 
-> **Benchmark básico.** Tres variantes, una tarea, una o dos corridas por variante. Sirve como orientación, no como conclusión. Las diferencias de alrededor del 15 % pueden ser ruido.
+| Con Opus | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 11m34s | **10m54s (−6 %)** |
+| Costo (USD) | 4,44 | **4,40 (−1 %)** |
+| Tokens nuevos | 251K | **236K (−6 %)** |
+| Texto de spec (palabras) | 5.509 | **2.885 (−48 %)** |
 
-## Por qué existe
+Promedios de 2 corridas por variante, salvo LiteSpec con Opus (1 corrida). Es un benchmark simple, de una sola tarea: tómalo como un indicio.
 
-LiteSpec nació mirando cómo funciona [OpenSpec](https://github.com/Fission-AI/OpenSpec), y le debe mucho: el ciclo de explorar, proponer, aplicar y archivar viene de ahí. Este benchmark no busca decidir cuál es "mejor". Solo pregunta cuánto cuesta en tokens y tiempo llegar al mismo resultado con cada flujo cuando la tarea es concreta y se puede verificar. OpenSpec deja documentación más completa (propuesta, diseño, specs y tareas), y eso tiene un valor que estos números no capturan.
-
-## Qué se probó
+## La prueba
 
 - **Proyecto:** [tinydb](https://github.com/msiemens/tinydb) v4.9.0, en Python, con unas 2.300 líneas y 218 tests.
 - **Tarea**, en tres etapas y en la misma sesión:
@@ -28,84 +32,52 @@ LiteSpec nació mirando cómo funciona [OpenSpec](https://github.com/Fission-AI/
   2. **Cambio de decisión:** el índice pasa a ser perezoso y se agregan índices compuestos.
   3. `search()` usa los índices sin cambios visibles para el usuario; se documenta y se archiva.
 - **Evaluación:** 57 tests ocultos que el agente no ve. Comparan contra un recorrido completo con datos aleatorios e incluyen pruebas de rendimiento.
-- **Ejecución:** las tres variantes con el mismo modelo (Claude Sonnet), con `claude -p`, sin intervención humana.
+- **Ejecución:** `claude -p`, sin intervención humana, con Claude Sonnet y con Claude Opus como agente principal.
 
-La dificultad es **media**: un algoritmo conocido, un contrato preciso y unos 800 a 1.100 líneas de cambio entre código, tests y documentación.
+LiteSpec nació mirando cómo funciona OpenSpec, y le debe el ciclo de explorar, proponer, aplicar y archivar. OpenSpec deja documentación más completa (propuesta, diseño, specs y tareas); LiteSpec apunta a lo mínimo necesario para ejecutar y retomar el trabajo.
 
-## Resultados
+## De v0.1.8 a v0.1.9
 
-| Variante | Tokens nuevos¹ | Costo ponderado² | Tiempo del agente | Tests ocultos | Palabras de spec |
-|---|---|---|---|---|---|
-| OpenSpec | 181.8K | 893K | 7m01s | 57/57 | 3.479 |
-| LiteSpec Clásico | 176.9K (−3 %) | 956K (+7 %) | 8m13s (+17 %) | 57/57 | 991 (−72 %) |
-| LiteSpec Adaptive | 150.4K (−17 %) | 747K (−16 %) | 6m54s (−2 %) | 57/57 | 1.317 (−62 %) |
+v0.1.9 corre solo los tests de cada paso y la suite completa una vez, al final, y actualiza la spec una vez por paso.
 
-Porcentajes respecto de OpenSpec.
-¹ Tokens nuevos = input + escritura de caché + output.
-² Costo ponderado = input×1 + escritura de caché×1,25 + lectura de caché×0,1 + output×5. Aproxima el costo relativo de un mismo modelo.
-
-### Cómo leerlo
-
-- **Las tres variantes resolvieron todo.** Todas pasaron los 57 tests ocultos, no rompieron la suite original y actualizaron la documentación.
-- **LiteSpec Clásico cuesta casi lo mismo que OpenSpec.** La diferencia de costo está dentro del ruido. Lo que sí cambia es cuánto escribe: produce alrededor de un 70 % menos de texto de especificación.
-- **LiteSpec Adaptive fue la más barata en las dos corridas**: entre un 16 % y un 31 % menos de costo ponderado que OpenSpec.
-- **En una tarea de dificultad media, el ahorro de Adaptive ronda el 15 al 30 %.** En tareas más largas o con más pasos el ahorro podría crecer, porque los pasos `easy` y `medium` pasan a modelos más baratos y el contexto del agente principal se mantiene chico. Por ahora es una expectativa teórica: no está medida.
-
-### Delegación
-
-En las corridas 1 y 2, Adaptive no delegó ningún paso. El modelo leyó la regla, marcó los pasos como `medium` y los implementó él mismo. Su ahorro, por lo tanto, viene de un flujo más corto, no de usar modelos más baratos.
-
-En la corrida 3, la delegación pasó a ser una obligación explícita: Adaptive lanzó 5 subagentes, 4 `litespec-medium` (Sonnet) y 1 `litespec-easy` (Haiku).
-
-| Adaptive | Tokens nuevos | Ponderado | USD³ | Tiempo | Tests ocultos | Tests propios |
-|---|---|---|---|---|---|---|
-| Sin delegar (corrida 2) | 150.4K | 747K | 1,27 | 6m54s | 57/57 | +22 |
-| Delegando (corrida 3) | 449.8K | 1.588K | 2,42 | 6m44s | 57/57 | +149 |
-| OpenSpec, como referencia | 181.8K | 893K | 1,52 | 7m01s | 57/57 | +45 |
-
-³ `total_cost_usd` que informa `claude -p` al cerrar la etapa 3. Es acumulado: incluye la sesión completa.
-
-**Delegar costó cerca de un 90 % más que no delegar y un 60 % más que OpenSpec.** El motivo:
-
-- El agente principal también era Sonnet. Pasarle un paso `medium` a un subagente Sonnet no baja el precio por token; solo suma el costo de levantar un contexto nuevo, que cada subagente leyó por su cuenta (entre 50K y 70K tokens por etapa).
-- Los subagentes escribieron muchos más tests (+149). Es mejor cobertura, pero también más tokens.
-
-La delegación solo ahorra cuando el agente principal es más caro que los ejecutores, por ejemplo Opus delegando en Sonnet y Haiku, y cuando los pasos son lo bastante grandes como para pagar el costo de un contexto nuevo. Esta tarea no cumple ninguna de las dos condiciones.
-
-### Opus como principal (corrida 4)
-
-En esta corrida el agente principal fue Opus. Adaptive delegó 5 pasos en `litespec-medium` (Sonnet) y no usó `litespec-easy`.
-
-| | Tokens nuevos | USD | Tiempo | Tests ocultos | Tests propios | Palabras de spec |
-|---|---|---|---|---|---|---|
-| Opus (principal) | 198.1K | 3,74 | | | | |
-| Sonnet (ejecutores) | 303.2K | 1,70 | | | | |
-| **Total** | 501.4K | **5,44** | 15m47s | 57/57 | +115 | 3.389 |
-
-- **Las tareas se repartieron como se esperaba:** Sonnet hizo más trabajo (303K tokens contra 198K de Opus) por menos de la mitad del costo.
-- **Opus fue más minucioso:** escribió más specs (8 archivos) y más tests, y tardó más del doble.
-- **Todavía no se puede decir si delegar ahorra.** Falta una referencia con Opus sin delegar, o con OpenSpec sobre Opus. Las otras corridas usaron Sonnet como principal y no son comparables. Esa corrida queda pendiente.
-
-## Calidad
-
-| Indicador | OpenSpec | Clásico | Adaptive |
+| Con Sonnet | Corridas de tests | Costo (USD) | Tiempo |
 |---|---|---|---|
-| Tests ocultos (correctitud y rendimiento) | 57/57 | 57/57 | 57/57 |
-| Regresiones en la suite original | 0 | 0 | 0 |
-| Tests que agregó el agente | +45 | +51 | +22 |
-| Documentación (`usage.rst` y `changelog.rst`) | completa | completa | completa |
-| Líneas agregadas | +1.106 | +1.161 | +819 |
+| LiteSpec v0.1.8 (4 corridas) | 12 a 14 | 1,30 | 6m40s |
+| **LiteSpec v0.1.9** (2 corridas) | **6 y 7** | **1,20** | **5m43s** |
 
-- **Funcionalidad:** el resultado es equivalente en las tres. Los tests ocultos no encontraron ninguna diferencia.
-- **Tests propios:** Adaptive escribió menos de la mitad que las otras dos variantes. Eso reduce el costo, pero deja menos red de seguridad en el repositorio.
-- **Pendiente:** todavía no se aplicó la [rúbrica de calidad de specs](rubrica.md), que mide claridad, trazabilidad del cambio de decisión y restos de decisiones viejas.
+## Todas las corridas
 
-## Pruebas completas
+| Corrida | Versión | Modelo | Tokens nuevos¹ | USD² | Tiempo | Tests ocultos | Tests propios | Palabras de spec | Líneas |
+|---|---|---|---|---|---|---|---|---|---|
+| openspec-1 | — | Sonnet | 181.8K | 1,52 | 7m01s | 57/57 | +45 | 3.479 | +1.106 |
+| openspec-3 | — | Sonnet | 166.1K | 1,32 | 6m00s | 57/57 | +19 | 2.441 | +863 |
+| litespec-1 | v0.1.8 | Sonnet | 147.9K | 1,26 | 6m15s | 57/57 | +24 | 1.186 | +909 |
+| litespec-2 | v0.1.8 | Sonnet | 176.9K | 1,58 | 8m13s | 57/57 | +51 | 991 | +1.161 |
+| litespec-4³ | v0.1.8 | Sonnet | 141.8K | 1,10 | 5m16s | 57/57 | +19 | 619 | +789 |
+| litespec-5³ | v0.1.8 | Sonnet | 150.4K | 1,27 | 6m54s | 57/57 | +22 | 1.317 | +819 |
+| litespec-6 | v0.1.9 | Sonnet | 141.4K | 1,20 | 5m55s | 57/57 | +37 | 1.384 | +761 |
+| litespec-7 | v0.1.9 | Sonnet | 145.3K | 1,20 | 5m31s | 57/57⁴ | +27 | 1.010 | +828 |
+| openspec-2 | — | Opus | 231.1K | 4,16 | 10m18s | 57/57 | +158 | 5.160 | +1.638 |
+| openspec-4 | — | Opus | 270.3K | 4,72 | 12m50s | 57/57 | +143 | 5.857 | +2.056 |
+| litespec-3 | v0.1.8 | Opus | 238.7K | 4,31 | 11m25s | 57/57 | +221 | 2.675 | +1.710 |
+| litespec-8 | v0.1.9 | Opus | 236.4K | 4,40 | 10m54s | 57/57 | +20 | 2.885 | +1.266 |
 
-- [Cómo correr el benchmark](README.md) (en español)
+¹ Tokens nuevos = input + escritura de caché + output.
+² `total_cost_usd` que informa `claude -p` al cerrar la etapa 3, para la sesión completa.
+³ Usaron una versión anterior de las reglas, que además marcaba cada paso con una etiqueta de dificultad.
+⁴ En las etapas 1 y 2 falló 2 y 4 tests ocultos; terminó con 57/57.
+
+Todas las corridas mantuvieron la suite original sin regresiones y actualizaron la documentación (`usage.rst` y `changelog.rst`).
+
+## Delegación (descartada)
+
+Una versión anterior delegaba los pasos simples en subagentes de modelos más baratos. Costó entre un 31 % y un 59 % más, porque cada subagente vuelve a leer el contexto desde cero, y se eliminó. Esos datos están en el historial de git (commit `5742571` y anteriores).
+
+## Archivos
+
+- [Cómo correr el benchmark](README.md)
 - Prompts de las etapas: [1](etapas/1.md), [2](etapas/2.md), [3](etapas/3.md)
-- [Reporte con todas las corridas, por etapa y por modelo](resultados/REPORTE.md)
-- Mediciones y evaluaciones en crudo: [`resultados/`](resultados/)
-- [Rúbrica de calidad de specs](rubrica.md)
+- [Reporte por etapa y por modelo](resultados/REPORTE.md) y datos en crudo en [`resultados/`](resultados/)
+- [Rúbrica de calidad de specs](rubrica.md), pendiente de aplicar
 
-Para reproducirlo: `pwsh -File setup.ps1`, y después `pwsh -File correr.ps1 -Corrida <carpeta>` por variante.
+Para reproducirlo: `pwsh -File setup.ps1`, y después `pwsh -File correr.ps1 -Corrida <carpeta> -Modelo <opus|sonnet>` por variante.

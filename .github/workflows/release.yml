@@ -36,6 +36,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # Notes come from CHANGELOG.md; a tag without its section stops here, before building.
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          bash scripts/release-notes.sh "$GITHUB_REF_NAME" "$previous" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
       - uses: actions/setup-go@v6
         with:
           go-version: '1.25.x'
@@ -48,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          options=(--verify-tag --generate-notes)
+          options=(--verify-tag --notes-file "$RUNNER_TEMP/notes.md")
           if [[ $GITHUB_REF_NAME == *-* ]]; then
             options+=(--prerelease)
           fi

@@ -35,21 +35,23 @@ Antes de archivar se comprueban tareas, aceptación, integración, compatibilida
 
 Descarga el paquete de tu sistema y arquitectura desde [GitHub Releases](https://github.com/quiro90/liteSpec/releases), extráelo una vez y guarda el ejecutable donde te resulte cómodo. En los nombres de descarga, `darwin` corresponde a macOS, `amd64` a x64 y `arm64` a ARM64 (incluido Apple Silicon). El binario trae todas las skills y funciona sin conexión. Para usarlo no hace falta instalar Go, Node ni Python.
 
-Abre una terminal en la raíz del proyecto y ejecuta LiteSpec. Por ejemplo, en Windows:
+Para instalar en un proyecto, copia el ejecutable extraído a la raíz del proyecto y abre allí una terminal. Para una instalación global, puedes abrir la terminal en la carpeta donde lo extrajiste.
+
+**Windows (PowerShell)**
 
 ```powershell
-& "C:\herramientas\litespec.exe"
+.\litespec.exe
 ```
 
-En Linux o macOS:
+**macOS y Linux**
 
 ```bash
-~/bin/litespec
+./litespec
 ```
 
-Usa la ruta donde guardaste el ejecutable. Si lo agregas al `PATH`, basta con `litespec`. Para usar opciones del instalador, escribe el subcomando `init`. Por ejemplo, `litespec init --project "ruta al proyecto"` instala en otra carpeta, `litespec init --global` instala para todos tus proyectos y `litespec init --uninstall` quita todas las instalaciones detectadas. Para consultar la versión, usa `litespec --version`.
+El instalador abre el menú. Elige el idioma, el alcance y los agentes. En la lista de agentes, usa ↑ y ↓ para moverte, **Espacio** para marcar o desmarcar, **Enter** para confirmar y **Esc** para cancelar.
 
-En una terminal interactiva, elige primero español o inglés. En el menú de agentes, usa ↑ y ↓ para moverte, **Espacio** para marcar o desmarcar, **Enter** para confirmar y **Esc** para cancelar. Ejecuta `litespec init --lang es` o `litespec init --lang en` para saltar la elección de idioma. Con entrada redirigida o `litespec init --plain`, escribe un número o varios separados por comas, como `1,2,4`.
+**Opciones de línea de comandos.** Si agregas la carpeta del ejecutable al `PATH`, puedes invocarlo como `litespec`. El subcomando `init` admite `--project "ruta al proyecto"`, `--global` y `--uninstall`. Con `--lang es` o `--lang en` se omite la elección de idioma. Con entrada redirigida o `--plain`, escribe un número o varios separados por comas, como `1,2,4`. Usa `litespec --version` para consultar la versión.
 
 Después del idioma, el instalador informa lo que encontró: la instalación global, la de este proyecto y cuántos proyectos hay registrados. Luego pregunta dónde instalar:
 

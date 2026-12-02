@@ -2,91 +2,15 @@
 
 [English](README.md) | Español
 
-Especificaciones breves y claras para trabajar con agentes de IA consumiendo pocos tokens. LiteSpec divide el trabajo en pasos pequeños con el contexto suficiente para ejecutar y verificar cada uno, sin cargar todo el proyecto en cada lectura.
+**Desarrollo organizado con agentes de IA.** LiteSpec es un conjunto de skills para acordar un cambio con tu agente, dividirlo en pasos pequeños y comprobar cada resultado. Las decisiones, el avance y las verificaciones quedan en el proyecto.
 
-La documentación generada sigue el mismo objetivo: mínima, organizada por temas y útil para continuar sin reconstruir conversaciones.
+Por ejemplo, podés cerrar la sesión a mitad de un cambio de índices y retomarlo mañana con otro agente. El agente lee el acuerdo en `spec.md`, compara el código con el primer paso pendiente y continúa desde ahí. Si cambia un requisito, revisa los pasos afectados y conserva el trabajo que sigue siendo válido. Al cerrar el cambio, actualiza las notas de los temas que cambiaron.
 
 > **Experimental.** LiteSpec en su conjunto es experimental: el flujo y el instalador pueden cambiar entre versiones y no están validados en todos los clientes. Revisa las specs, los cambios y las comprobaciones que produzca el agente antes de confiar en ellos.
 
-## Benchmark
-
-LiteSpec v0.1.9 y [OpenSpec](https://github.com/Fission-AI/OpenSpec), que lo inspiró, resolvieron la misma tarea sobre tinydb (con un cambio de decisión a mitad de camino) con el mismo resultado. LiteSpec lo hizo más rápido, con menos de la mitad de texto de especificación y con un costo igual o menor.
-
-| Con Sonnet | OpenSpec | LiteSpec |
-|---|---|---|
-| Tests ocultos | 57/57 | 57/57 |
-| Tiempo | 6m30s | **5m43s (−12 %)** |
-| Costo (USD) | 1,42 | **1,20 (−15 %)** |
-| Texto de spec (palabras) | 2.960 | **1.197 (−60 %)** |
-
-| Con Opus | OpenSpec | LiteSpec |
-|---|---|---|
-| Tests ocultos | 57/57 | 57/57 |
-| Tiempo | 11m34s | **10m54s (−6 %)** |
-| Costo (USD) | 4,44 | **4,40 (−1 %)** |
-| Texto de spec (palabras) | 5.509 | **2.885 (−48 %)** |
-
-[Resultados completos y método](brenchmark/RESULTADOS.md). Es un benchmark simple, de una sola tarea: tómalo como un indicio.
-
-## Compilar y publicar
-
-### Requisitos previos
-
-- Go 1.25 o posterior para compilar desde el código fuente.
-- PowerShell 7.3 o posterior (`pwsh`) para generar los paquetes de distribución.
-
-### Compilar para tu sistema
-
-Ejecuta estas comprobaciones desde la raíz del repositorio.
-
-```text
-go test ./...
-go vet ./...
-```
-
-En Windows, ejecuta `go build -o litespec.exe .`. En macOS y Linux, ejecuta `go build -o litespec .`.
-
-Una compilación directa con `go build` usa la versión declarada en `main.go`. El script de empaquetado guarda en el binario la versión indicada con `-Version`. GitHub Actions usa el tag de la versión.
-
-La compilación incluye en el ejecutable estos archivos de `lite.spec.steps/` mediante `go:embed`.
-
-- `lite.spec.steps/litespec-*/SKILL.md` para las definiciones de las skills.
-- `lite.spec.steps/litespec-shared/*.md` para las reglas compartidas.
-
-Si cambias el nombre de la carpeta fuente, actualiza la directiva `go:embed` en `main.go` y `sourceTree` en `install.go`. Si mueves un archivo del paquete fuera de esos patrones, actualiza la directiva. Vuelve a compilar después de editar una skill o una regla para que el ejecutable incluya los cambios.
-
-### Empaquetar para distribuir
-
-Desde la raíz del repositorio, ejecuta el comando de empaquetado con `go` en el `PATH`.
-
-```powershell
-pwsh -File scripts/package.ps1 -Version v0.1.0
-```
-
-El script compila seis binarios con `CGO_ENABLED=0` e incorpora la versión indicada, que puedes consultar con `litespec --version`. Por defecto genera los archivos en `dist/`. Usa `-OutputDirectory` para elegir otra carpeta.
-
-| Plataforma | Arquitecturas | Formato |
-|---|---|---|
-| Windows | x64, ARM64 | `.zip` |
-| macOS | x64, ARM64 | `.tar.gz` |
-| Linux | x64, ARM64 | `.tar.gz` |
-
-Cada paquete contiene el ejecutable, `LICENSE` y `THIRD_PARTY_LICENSES.txt`. `SHA256SUMS.txt` contiene las sumas de comprobación de los seis paquetes.
-
-### Publicar una versión
-
-Usa un tag de versión con formato `vX.Y.Z` y un sufijo opcional para versiones preliminares, como `-rc.1`. Créalo en el commit que quieras publicar y súbelo a GitHub.
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-GitHub Actions ejecuta `go test` y `go vet` en Windows, macOS y Linux. Si pasan todas las comprobaciones, usa el mismo script de empaquetado y sube los paquetes y sus sumas a GitHub Releases. Los tags con un sufijo como `-rc.1` se publican como versiones preliminares.
-
 ## Flujo
 
-Cada paso entrega un resultado comprobable y lo ejecuta la misma sesión que planificó el cambio.
+Cada paso tiene un resultado comprobable. La spec registra dónde retomar el trabajo en una sesión posterior.
 
 1. **Explore:** inspeccionar lo relevante y confirmar objetivo y alcance.
 2. **Propose:** preparar `spec.md` como índice y pasos con contexto, tareas y comprobaciones. Un cambio pequeño puede usar un solo archivo.
@@ -167,6 +91,84 @@ En un proyecto, el instalador crea `.litespec/` vacía si no existe y conserva s
 En instalaciones por proyecto, si ya existe un `.gitignore`, al terminar la instalación verás una sola pregunta para excluir las skills de LiteSpec que acabas de instalar. Si el ejecutable está en la raíz del proyecto, puedes excluir solo las skills, solo el ejecutable o ambos. Enter conserva el archivo. Se mantienen las reglas existentes y el estado de los archivos ya versionados. Puedes reutilizar el mismo binario en otros proyectos.
 
 Abre una nueva sesión del agente y pide: **«Usa litespec-explore para [tu cambio]»**. Después continúa con `litespec-propose` y `litespec-apply`; puedes pedir un paso concreto o todos los pendientes. Finaliza con `litespec-archive`. Un pedido explícito y claro puede resolver Explore sin otra confirmación; las preguntas materiales pendientes requieren respuesta. Confirmar solo el alcance no autoriza la implementación.
+
+## Benchmark
+
+En una tarea sobre tinydb, el requisito de los índices cambió a mitad de la implementación. LiteSpec v0.1.9 y [OpenSpec](https://github.com/Fission-AI/OpenSpec), que lo inspiró, adaptaron el código y pasaron los 57 tests ocultos al finalizar. Las tablas muestran cuánto texto de especificación, tiempo y costo requirió cada herramienta.
+
+| Con Sonnet | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 6m30s | **5m43s (−12 %)** |
+| Costo (USD) | 1,42 | **1,20 (−15 %)** |
+| Texto de spec (palabras) | 2.960 | **1.197 (−60 %)** |
+| Tokens nuevos | 174K | **143K (−18 %)** |
+
+| Con Opus | OpenSpec | LiteSpec |
+|---|---|---|
+| Tests ocultos | 57/57 | 57/57 |
+| Tiempo | 11m34s | **10m54s (−6 %)** |
+| Costo (USD) | 4,44 | **4,40 (−1 %)** |
+| Texto de spec (palabras) | 5.509 | **2.885 (−48 %)** |
+| Tokens nuevos | 251K | **236K (−6 %)** |
+
+[Resultados completos y método](brenchmark/RESULTADOS.md). Es un benchmark simple, de una sola tarea: tómalo como un indicio.
+
+## Compilar y publicar
+
+### Requisitos previos
+
+- Go 1.25 o posterior para compilar desde el código fuente.
+- PowerShell 7.3 o posterior (`pwsh`) para generar los paquetes de distribución.
+
+### Compilar para tu sistema
+
+Ejecuta estas comprobaciones desde la raíz del repositorio.
+
+```text
+go test ./...
+go vet ./...
+```
+
+En Windows, ejecuta `go build -o litespec.exe .`. En macOS y Linux, ejecuta `go build -o litespec .`.
+
+Una compilación directa con `go build` usa la versión declarada en `main.go`. El script de empaquetado guarda en el binario la versión indicada con `-Version`. GitHub Actions usa el tag de la versión.
+
+La compilación incluye en el ejecutable estos archivos de `lite.spec.steps/` mediante `go:embed`.
+
+- `lite.spec.steps/litespec-*/SKILL.md` para las definiciones de las skills.
+- `lite.spec.steps/litespec-shared/*.md` para las reglas compartidas.
+
+Si cambias el nombre de la carpeta fuente, actualiza la directiva `go:embed` en `main.go` y `sourceTree` en `install.go`. Si mueves un archivo del paquete fuera de esos patrones, actualiza la directiva. Vuelve a compilar después de editar una skill o una regla para que el ejecutable incluya los cambios.
+
+### Empaquetar para distribuir
+
+Desde la raíz del repositorio, ejecuta el comando de empaquetado con `go` en el `PATH`.
+
+```powershell
+pwsh -File scripts/package.ps1 -Version v0.1.0
+```
+
+El script compila seis binarios con `CGO_ENABLED=0` e incorpora la versión indicada, que puedes consultar con `litespec --version`. Por defecto genera los archivos en `dist/`. Usa `-OutputDirectory` para elegir otra carpeta.
+
+| Plataforma | Arquitecturas | Formato |
+|---|---|---|
+| Windows | x64, ARM64 | `.zip` |
+| macOS | x64, ARM64 | `.tar.gz` |
+| Linux | x64, ARM64 | `.tar.gz` |
+
+Cada paquete contiene el ejecutable, `LICENSE` y `THIRD_PARTY_LICENSES.txt`. `SHA256SUMS.txt` contiene las sumas de comprobación de los seis paquetes.
+
+### Publicar una versión
+
+Usa un tag de versión con formato `vX.Y.Z` y un sufijo opcional para versiones preliminares, como `-rc.1`. Créalo en el commit que quieras publicar y súbelo a GitHub.
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub Actions ejecuta `go test` y `go vet` en Windows, macOS y Linux. Si pasan todas las comprobaciones, usa el mismo script de empaquetado y sube los paquetes y sus sumas a GitHub Releases. Los tags con un sufijo como `-rc.1` se publican como versiones preliminares.
 
 ## Numeración de versiones
 

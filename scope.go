@@ -197,6 +197,18 @@ type location struct {
 	folders []string // skills destinations with LiteSpec
 }
 
+// clearLegacySkills only visits a real directory. DAEX can leave .ade as a
+// compatibility link to .daex, which is already handled at its current path.
+func clearLegacySkills(root *os.Root, a agent, lang language) (bool, error) {
+	if a.legacySkills == "" {
+		return false, nil
+	}
+	if info, _ := checkPath(root, a.legacySkills, true, false, lang); info == nil {
+		return false, nil
+	}
+	return clearSkills(root, a.legacySkills, lang)
+}
+
 // detect reports the clients installed under root. The registry names them;
 // a folder without a registry entry is credited to its first client.
 func detect(root *os.Root, s scope, clients []agent, reg registry) location {
@@ -204,10 +216,12 @@ func detect(root *os.Root, s scope, clients []agent, reg registry) location {
 	entry := reg.find(s, root.Name())
 	credited := make(map[string]bool)
 	for _, a := range clients {
-		if !slices.Contains(found.folders, a.skills+"/") {
+		if !slices.Contains(found.folders, a.skills+"/") && !slices.Contains(found.folders, a.legacySkills+"/") {
 			continue
 		}
-		if entry != nil && slices.Contains(entry.Agents, a.name) || entry == nil && !credited[a.skills] {
+		registered := entry != nil && (slices.Contains(entry.Agents, a.name) ||
+			a.legacyName != "" && slices.Contains(entry.Agents, a.legacyName))
+		if registered || entry == nil && !credited[a.skills] {
 			found.agents = append(found.agents, a.name)
 		}
 		credited[a.skills] = true
@@ -353,6 +367,13 @@ func removeInstallation(s scope, location string, menu terminal) (int, error) {
 			if removed {
 				count++
 			}
+		}
+		removedLegacy, err := clearLegacySkills(root, a, menu.language)
+		if err != nil {
+			return count, err
+		}
+		if removedLegacy {
+			count++
 		}
 		removed, err := clearProfiles(root, a, menu.language)
 		if err != nil {

@@ -68,7 +68,7 @@ func saveProject(t *testing.T, project, name, content string) {
 func TestInstallsEmbeddedSkillsForAllAgents(t *testing.T) {
 	destinations := []string{
 		".agents", ".claude", ".github", ".cursor", ".opencode", ".qoder", ".gemini", ".agents",
-		".qwen", ".cline", ".devin", ".ade", ".agents", ".minimax",
+		".qwen", ".cline", ".devin", ".daex", ".agents", ".minimax", ".pi",
 	}
 	for index, destination := range destinations {
 		t.Run(fmt.Sprint(index+1), func(t *testing.T) {
@@ -371,11 +371,12 @@ func TestReinstallStartsFromScratch(t *testing.T) {
 }
 
 func TestPreflightPreservesExistingFiles(t *testing.T) {
+	invalidAgent := len(catalog(scopeProject)) + 1
 	for _, test := range []struct {
 		name, input, conflict string
 	}{
-		{"invalid agent", "15\n", ""},
-		{"invalid multi-agent selection", "1,15\n", ""},
+		{"invalid agent", fmt.Sprintf("%d\n", invalidAgent), ""},
+		{"invalid multi-agent selection", fmt.Sprintf("1,%d\n", invalidAgent), ""},
 		{"cancelled", "", ""},
 		{"skill conflict", "1\n", ".agents/skills/litespec-verify/SKILL.md/keep"},
 		{"skill conflict on second agent", "1,6\n", ".qoder/skills/litespec-verify/SKILL.md/keep"},

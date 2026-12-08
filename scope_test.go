@@ -28,9 +28,6 @@ func runInstaller(t *testing.T, input string, args ...string) string {
 func TestGlobalInstallUsesTheUserFolders(t *testing.T) {
 	home := withHome(t)
 	output := runInstaller(t, "2\n", "--global")
-	if !strings.Contains(output, "Sin carpeta global conocida (instalalos por proyecto): ADE.") || strings.Contains(output, "ADE  ") {
-		t.Fatalf("ADE has no global folder and should not be offered:\n%s", output)
-	}
 	readProject(t, home, ".claude/skills/litespec-explore/SKILL.md")
 	expectMissing(t, home, ".claude/agents")
 	if !strings.Contains(readProject(t, home, registryFile), `"scope": "user"`) {
@@ -45,6 +42,47 @@ func TestGlobalInstallUsesTheUserFolders(t *testing.T) {
 	// Copilot installs into its own global folders.
 	runInstaller(t, "2,3\n", "--global")
 	readProject(t, home, ".copilot/skills/litespec-apply/SKILL.md")
+
+	runInstaller(t, "12,15\n", "--global")
+	readProject(t, home, ".daex/skills/litespec-apply/SKILL.md")
+	readProject(t, home, ".pi/agent/skills/litespec-apply/SKILL.md")
+	runInstaller(t, "2\n", "--uninstall", "--project", t.TempDir())
+	expectMissing(t, home, ".daex/skills/litespec-apply")
+	expectMissing(t, home, ".pi/agent/skills/litespec-apply")
+}
+
+func TestLegacyADEInstall(t *testing.T) {
+	for _, action := range []string{"update", "uninstall"} {
+		t.Run(action, func(t *testing.T) {
+			home, project := withHome(t), t.TempDir()
+			const legacy = ".ade/skills/litespec-explore"
+			const personal = ".ade/skills/my-skill/SKILL.md"
+			saveProject(t, project, legacy+"/SKILL.md", "old skill")
+			saveProject(t, project, personal, "personal skill")
+			reg := registry{Installs: []registryEntry{{Scope: scopeProject, Path: project, Agents: []string{"ADE"}, Version: "v0.1.9"}}}
+			if err := writeRegistry(home, reg); err != nil {
+				t.Fatal(err)
+			}
+
+			if action == "update" {
+				output := runInstaller(t, "\n", "--project", project)
+				if !strings.Contains(output, "[Enter = 12]") || !strings.Contains(output, "Agente: DAEX\n") {
+					t.Fatalf("the old ADE installation should preselect DAEX:\n%s", output)
+				}
+				readProject(t, project, ".daex/skills/litespec-explore/SKILL.md")
+				if !strings.Contains(readProject(t, home, registryFile), `"DAEX"`) {
+					t.Fatal("the update should register DAEX")
+				}
+			} else {
+				runInstaller(t, "2\n", "--uninstall", "--project", project)
+				expectMissing(t, home, registryFile)
+			}
+			expectMissing(t, project, legacy)
+			if readProject(t, project, personal) != "personal skill" {
+				t.Fatal("other skills in the old location should be preserved")
+			}
+		})
+	}
 }
 
 func TestDetectsBothScopesAndMarksInstalledAgents(t *testing.T) {

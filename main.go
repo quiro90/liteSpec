@@ -15,7 +15,7 @@ import (
 //go:embed lite.spec.steps/litespec-*/SKILL.md lite.spec.steps/litespec-shared/*.md
 var packageFiles embed.FS
 
-var version = "v0.1.9"
+var version = "v0.1.10"
 
 const usage = "litespec [init [--project <path> | --global | --uninstall] [--lang es|en] [--plain]] | litespec --version"
 

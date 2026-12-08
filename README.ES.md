@@ -80,11 +80,12 @@ Puedes instalar LiteSpec para varios agentes en una sola pasada:
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `.qwen/skills/` | `.qwen/skills/` |
 | [Cline](https://docs.cline.bot/customization/skills) | `.cline/skills/` | `.cline/skills/` |
 | [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations) | `.devin/skills/` | `.agents/skills/` |
-| [ADE](https://github.com/arul28/ADE/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.ade/skills/` | — |
+| [DAEX](https://github.com/arul28/DAEX/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.daex/skills/` | `.daex/skills/` |
 | [Zed Agent](https://zed.dev/docs/ai/skills) | `.agents/skills/` | `.agents/skills/` |
 | MiniMax Code | `.minimax/skills/` | `.agents/skills/` |
+| [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md) | `.pi/skills/` | `.pi/agent/skills/` |
 
-En el proyecto, Codex, Antigravity y Zed comparten `.agents/skills/`; en global, Codex, Devin Local, Zed y MiniMax Code comparten `~/.agents/skills/`. ADE no tiene una carpeta global conocida, así que solo se ofrece por proyecto. Zed requiere un proyecto de confianza. Para agentes externos dentro de Zed, elige su propia opción del instalador. ADE usa aquí skills del proyecto, no su directorio interno resources/agent-skills.
+En el proyecto, Codex, Antigravity y Zed comparten `.agents/skills/`; en global, Codex, Devin Local, Zed y MiniMax Code comparten `~/.agents/skills/`. Al reinstalar como DAEX en un proyecto que usaba ADE, las skills de LiteSpec pasan de `.ade/skills/` a `.daex/skills/`. Zed requiere un proyecto de confianza. Para agentes externos dentro de Zed, elige su propia opción del instalador.
 
 Se copian las seis skills y las reglas compartidas. LICENSE permanece en la raíz del repositorio. Las reglas se cargan por necesidad: `protocol.md` para todas las skills, `specification.md` al definir especificaciones, `steps.md` al escribir o revisar pasos, `revision.md` al ajustar cambios, `verification.md` al comprobar resultados, `documentation.md` al consolidar notas y `closure.md` al archivar. `serial.md` se lee solo si existe `.litespec/serial/`. No se lee toda la carpeta por defecto. Los enlaces o conflictos entre archivos y carpetas en el destino detienen la instalación antes del reemplazo.
 

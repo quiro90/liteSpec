@@ -22,19 +22,21 @@ func installedSkillDestinations(root *os.Root, clients []agent) []string {
 	files, _ := fs.Glob(packageFiles, sourceTree+"/*/*.md")
 	var installed []string
 	checked := make(map[string]bool)
-	for _, agent := range clients {
-		if checked[agent.skills] {
-			continue
-		}
-		checked[agent.skills] = true
-		if info, _ := checkPath(root, agent.skills, true, false, spanish); info == nil {
-			continue
-		}
-		for _, name := range files {
-			target := path.Join(agent.skills, strings.TrimPrefix(name, sourceTree+"/"))
-			if info, _ := checkPath(root, target, false, false, spanish); info != nil {
-				installed = append(installed, agent.skills+"/")
-				break
+	for _, a := range clients {
+		for _, destination := range []string{a.skills, a.legacySkills} {
+			if destination == "" || checked[destination] {
+				continue
+			}
+			checked[destination] = true
+			if info, _ := checkPath(root, destination, true, false, spanish); info == nil {
+				continue
+			}
+			for _, name := range files {
+				target := path.Join(destination, strings.TrimPrefix(name, sourceTree+"/"))
+				if info, _ := checkPath(root, target, false, false, spanish); info != nil {
+					installed = append(installed, destination+"/")
+					break
+				}
 			}
 		}
 	}
@@ -116,6 +118,9 @@ func install(root *os.Root, menu terminal, s scope, clients, selected []agent, p
 				return err
 			}
 		}
+		if _, err := clearLegacySkills(root, a, menu.language); err != nil {
+			return err
+		}
 		menu.status("−", "#FA8072", fmt.Sprintf(menu.text("%s desinstalado (perfiles eliminados: %d).", "%s uninstalled (profiles removed: %d)."), a.name, removed))
 	}
 	for _, change := range skills {
@@ -124,6 +129,9 @@ func install(root *os.Root, menu terminal, s scope, clients, selected []agent, p
 		}
 	}
 	for _, a := range selected {
+		if _, err := clearLegacySkills(root, a, menu.language); err != nil {
+			return err
+		}
 		fmt.Fprintf(menu.out, menu.text("Agente: %s\n", "Agent: %s\n"), a.name)
 		menu.status("✓", "#64C49D", fmt.Sprintf(menu.text("Skills copiadas y verificadas en %s.", "Skills copied and verified in %s."), filepath.Join(root.Name(), a.skills)))
 		if a.name == "Zed" {

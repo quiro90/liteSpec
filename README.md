@@ -80,11 +80,12 @@ You can install LiteSpec for multiple agents in one run:
 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `.qwen/skills/` | `.qwen/skills/` |
 | [Cline](https://docs.cline.bot/customization/skills) | `.cline/skills/` | `.cline/skills/` |
 | [Devin Local](https://docs.devin.ai/desktop/devin-local/customizations) | `.devin/skills/` | `.agents/skills/` |
-| [ADE](https://github.com/arul28/ADE/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.ade/skills/` | — |
+| [DAEX](https://github.com/arul28/DAEX/blob/main/apps/desktop/src/shared/agentSkillRoots.ts) | `.daex/skills/` | `.daex/skills/` |
 | [Zed Agent](https://zed.dev/docs/ai/skills) | `.agents/skills/` | `.agents/skills/` |
 | MiniMax Code | `.minimax/skills/` | `.agents/skills/` |
+| [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md) | `.pi/skills/` | `.pi/agent/skills/` |
 
-In the project, Codex, Antigravity and Zed share `.agents/skills/`; globally, Codex, Devin Local, Zed and MiniMax Code share `~/.agents/skills/`. ADE has no known global folder, so it is offered only per project. Zed requires a trusted project. For external agents inside Zed, select their own installer option. ADE uses project skills here, not its bundled resources/agent-skills directory.
+In the project, Codex, Antigravity and Zed share `.agents/skills/`; globally, Codex, Devin Local, Zed and MiniMax Code share `~/.agents/skills/`. Reinstalling a former ADE project installation as DAEX moves the LiteSpec skills from `.ade/skills/` to `.daex/skills/`. Zed requires a trusted project. For external agents inside Zed, select their own installer option.
 
 The six skills and shared rules are copied. LICENSE stays at the repository root. Rules load as needed: `protocol.md` for all skills, `specification.md` when defining specifications, `steps.md` when writing or revising steps, `revision.md` when revising changes, `verification.md` when checking results, `documentation.md` when consolidating living docs, and `closure.md` when archiving. `serial.md` loads only when `.litespec/serial/` exists. Do not load the entire folder by default. Destination links or file/directory conflicts stop installation before replacement.
 

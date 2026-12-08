@@ -4,6 +4,16 @@
 
 Cambios destacados de cada versión de LiteSpec. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [0.1.10] - 2026-12-08
+
+### Agregado
+
+- Instalación de las skills de LiteSpec para Pi y DAEX por proyecto y a nivel de usuario.
+
+### Cambiado
+
+- DAEX reemplaza a ADE en el instalador. Al reinstalar se migran las skills de LiteSpec del proyecto a `.daex/skills/`.
+
 ## [0.1.9] - 2026-11-29
 
 ### Agregado

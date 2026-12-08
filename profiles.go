@@ -8,6 +8,7 @@ type agent struct {
 	profiles string
 
 	userSkills, userProfiles string
+	legacyName, legacySkills string
 }
 
 // userSkills and userProfiles are relative to the user's home; an empty
@@ -24,9 +25,10 @@ var agents = []agent{
 	{name: "Qwen Code", skills: ".qwen/skills", profiles: ".qwen/agents", userSkills: ".qwen/skills", userProfiles: ".qwen/agents"},
 	{name: "Cline", skills: ".cline/skills", userSkills: ".cline/skills"},
 	{name: "Devin Local", skills: ".devin/skills", userSkills: ".agents/skills"},
-	{name: "ADE", skills: ".ade/skills"},
+	{name: "DAEX", skills: ".daex/skills", userSkills: ".daex/skills", legacyName: "ADE", legacySkills: ".ade/skills"},
 	{name: "Zed", skills: ".agents/skills", userSkills: ".agents/skills"},
 	{name: "MiniMax Code", skills: ".minimax/skills", userSkills: ".agents/skills"},
+	{name: "Pi", skills: ".pi/skills", userSkills: ".pi/agent/skills"},
 }
 
 // catalog returns the clients available in a scope, with their folders
@@ -41,6 +43,7 @@ func catalog(s scope) []agent {
 			continue
 		}
 		a.skills, a.profiles = a.userSkills, a.userProfiles
+		a.legacyName, a.legacySkills = "", ""
 		available = append(available, a)
 	}
 	return available

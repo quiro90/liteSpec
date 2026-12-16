@@ -12,8 +12,8 @@ For example, you can stop halfway through an indexing change and return tomorrow
 
 Each step has a verifiable outcome. The spec records where a later session can pick up the work.
 
-1. **Explore:** inspect relevant context and confirm the goal and scope.
-2. **Propose:** prepare `spec.md` as an index and steps with context, tasks, and checks. A small change can use a single file.
+1. **Explore:** inspect relevant context, record everything requested as requirements, ask what would change the result, and confirm the goal and scope.
+2. **Propose:** prepare `spec.md` as an index and steps with context, tasks, and checks, and make sure every requirement has a step. A small change can use a single file.
 3. **Apply:** execute authorized steps, review, run required checks, and report remaining work or readiness for Archive.
 4. **Archive:** reconcile the same spec and affected living docs with final decisions, verify consistency, and archive. Invoke separately after Apply.
 
@@ -52,6 +52,8 @@ For a project installation, copy the extracted executable into the root of your 
 The installer opens a menu. Choose your language, installation scope, and agents. In the agent list, use ↑ and ↓ to move, **Space** to select or deselect, **Enter** to confirm, and **Esc** to cancel.
 
 **Command-line options.** If you add the executable’s directory to your `PATH`, you can run it as `litespec`. The `init` subcommand accepts `--project "path to the project"`, `--global`, and `--uninstall`. Use `--lang en` or `--lang es` to skip language selection. With redirected input or `--plain`, enter one number or a comma-separated list such as `1,2,4`. Run `litespec --version` to check the version.
+
+**New versions.** When a newer version is published, the installer says so and shows its download link; it never updates itself. To find out, it reads the latest version number from this repository's GitHub Releases page. Without a connection it carries on as usual, and with redirected output it does not check.
 
 After the language, the installer reports what it found: the global installation, this project's installation and how many projects are registered. Then it asks where to install:
 
@@ -142,7 +144,17 @@ The build embeds these paths from `lite.spec.steps/` using `go:embed`.
 - `lite.spec.steps/litespec-*/SKILL.md` for skill definitions.
 - `lite.spec.steps/litespec-shared/*.md` for shared rules.
 
-If you rename the source directory, update both the `go:embed` directive in `main.go` and `sourceTree` in `install.go`. If you move a bundled file outside those patterns, update the directive. Rebuild after editing a skill or rule so the executable includes the new content.
+The `go:embed` directive is in `lite.spec.steps/embed.go`. If you move a bundled file outside those patterns, update it. If you rename the directory, update its import in `internal/`. Rebuild after editing a skill or rule so the executable includes the new content.
+
+The code is split by responsibility:
+
+| Path | Contents |
+|---|---|
+| `main.go` | Entry point and version |
+| `internal/cli` | Arguments, installer flow and new-version notice |
+| `internal/ui` | Messages, languages and menus |
+| `internal/installer` | Supported agents, install, uninstall, detection, registry and `.gitignore` |
+| `internal/release` | Latest version published on GitHub |
 
 ### Package for distribution
 

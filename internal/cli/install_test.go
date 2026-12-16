@@ -1,20 +1,36 @@
-package main
+package cli
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/charmbracelet/lipgloss"
-	"github.com/muesli/termenv"
+	"github.com/quiro90/liteSpec/internal/installer"
+	steps "github.com/quiro90/liteSpec/lite.spec.steps"
 )
+
+const (
+	version     = "v0.1.10"
+	installLock = ".litespec-install.lock"
+)
+
+// testHome stands for the user's home, so tests never touch the real one.
+var testHome string
+
+// run executes the command as a person with testHome would.
+func run(args []string, input io.Reader, out io.Writer, executable string) error {
+	return App{
+		Version: version, Executable: executable, In: input, Out: out,
+		Home: func() (string, error) { return testHome, nil },
+	}.Run(args)
+}
 
 // TestMain keeps the installation registry out of the real home folder.
 func TestMain(m *testing.M) {
@@ -22,7 +38,7 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	userHome = func() (string, error) { return home, nil }
+	testHome = home
 	code := m.Run()
 	os.RemoveAll(home)
 	os.Exit(code)
@@ -78,22 +94,22 @@ func TestInstallsEmbeddedSkillsForAllAgents(t *testing.T) {
 			saveProject(t, project, destination+"/skills/litespec-explore/extra.md", "stale file")
 			saveProject(t, project, destination+"/skills/my-skill/SKILL.md", "personal notes")
 			output := invoke(t, project, "", input)
-			if !strings.Contains(output, "Agente: "+agents[index].name+"\n") || strings.Contains(output, "Modo") {
+			if !strings.Contains(output, "Agente: "+installer.Catalog(installer.ScopeProject)[index].Name+"\n") || strings.Contains(output, "Modo") {
 				t.Fatal(output)
 			}
 			if strings.Contains(output, "✓ instalado") {
 				t.Fatalf("project notes or other skills should not trigger a reinstall notice:\n%s", output)
 			}
 			count := 0
-			err := fs.WalkDir(packageFiles, sourceTree, func(name string, entry fs.DirEntry, err error) error {
+			err := fs.WalkDir(steps.Files, ".", func(name string, entry fs.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
 					return err
 				}
-				expected, err := packageFiles.ReadFile(name)
+				expected, err := steps.Files.ReadFile(name)
 				if err != nil {
 					return err
 				}
-				actual := readProject(t, project, destination+"/skills/"+strings.TrimPrefix(name, sourceTree+"/"))
+				actual := readProject(t, project, destination+"/skills/"+name)
 				if actual != string(expected) {
 					t.Errorf("installed file differs from embedded file: %s", name)
 				}
@@ -108,7 +124,7 @@ func TestInstallsEmbeddedSkillsForAllAgents(t *testing.T) {
 				t.Fatal("project files were modified")
 			}
 			expectMissing(t, project, destination+"/skills/litespec-explore/extra.md")
-			expectMissing(t, project, sourceTree)
+			expectMissing(t, project, destination+"/skills/embed.go")
 			expectMissing(t, project, ".gitignore")
 			expectMissing(t, project, installLock)
 		})
@@ -168,113 +184,6 @@ func TestNumberedEnglishInstaller(t *testing.T) {
 	expectMissing(t, project, ".codex/agents")
 }
 
-func TestArrowSelectorUsesTheHighlightedOption(t *testing.T) {
-	for _, test := range []struct {
-		name    string
-		opening bool
-	}{
-		{"standard menu", false},
-		{"opening animation", true},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			input, keys := io.Pipe()
-			defer input.Close()
-			seen := make(chan struct{})
-			output := &menuTestOutput{hint: "Menu description", seen: seen}
-			go func() {
-				defer keys.Close()
-				select {
-				case <-seen:
-				case <-time.After(3 * time.Second):
-				}
-				_, _ = io.WriteString(keys, "\x1b[B\r")
-			}()
-			menu := terminal{
-				language: english, in: input, out: output, interactive: true, opening: test.opening,
-				renderer: lipgloss.NewRenderer(output, termenv.WithProfile(termenv.TrueColor)),
-			}
-			selected, err := menu.choose("Idioma / Language", "Menu description", "", []string{"Español", "English"}, 0, "")
-			if err != nil || selected != 1 || !strings.Contains(output.String(), "Menu description") ||
-				!strings.Contains(output.String(), "Español") || !strings.Contains(output.String(), "English") {
-				t.Fatalf("down and Enter selected %d, expected English: %v\n%s", selected, err, output.String())
-			}
-		})
-	}
-}
-
-type menuTestOutput struct {
-	bytes.Buffer
-	hint string
-	seen chan struct{}
-}
-
-func (out *menuTestOutput) Write(data []byte) (int, error) {
-	n, err := out.Buffer.Write(data)
-	if out.seen != nil && strings.Contains(out.String(), out.hint) {
-		close(out.seen)
-		out.seen = nil
-	}
-	return n, err
-}
-
-func TestAgentMultiSelectUsesSpaceInBothLanguages(t *testing.T) {
-	for _, test := range []struct {
-		lang    language
-		opening bool
-		hint    string
-	}{
-		{spanish, false, "[Espacio] Marcar"},
-		{english, true, "[Space] Mark"},
-	} {
-		t.Run(string(test.lang), func(t *testing.T) {
-			input, keys := io.Pipe()
-			defer input.Close()
-			seen := make(chan struct{})
-			output := &menuTestOutput{hint: test.hint, seen: seen}
-			go func() {
-				defer keys.Close()
-				select {
-				case <-seen:
-				case <-time.After(3 * time.Second):
-				}
-				_, _ = io.WriteString(keys, "\r \x1b[B\x1b[B \r")
-			}()
-			menu := terminal{
-				language: test.lang, interactive: true, opening: test.opening,
-				in: input, out: output,
-				renderer: lipgloss.NewRenderer(output, termenv.WithProfile(termenv.TrueColor)),
-			}
-			selected, err := menu.chooseAgents([]string{"Codex", "Claude Code", "Zed"}, nil)
-			if err != nil || !slices.Equal(selected, []int{0, 2}) || !strings.Contains(output.String(), test.hint) {
-				t.Fatalf("selected %v, expected Codex and Zed with hint %q: %v\n%s", selected, test.hint, err, output.String())
-			}
-		})
-	}
-}
-
-func TestAgentMultiSelectStartsWithInstalledAgents(t *testing.T) {
-	input, keys := io.Pipe()
-	defer input.Close()
-	seen := make(chan struct{})
-	output := &menuTestOutput{hint: "[Espacio] Marcar", seen: seen}
-	go func() {
-		defer keys.Close()
-		select {
-		case <-seen:
-		case <-time.After(3 * time.Second):
-		}
-		_, _ = io.WriteString(keys, "\r")
-	}()
-	menu := terminal{
-		language: spanish, interactive: true, in: input, out: output,
-		renderer: lipgloss.NewRenderer(output, termenv.WithProfile(termenv.TrueColor)),
-	}
-	selected, err := menu.chooseAgents([]string{"Codex", "Claude Code", "Zed"}, []int{1})
-	if err != nil || !slices.Equal(selected, []int{1}) || !strings.Contains(output.String(), "[✓]") {
-		t.Fatalf("Enter should keep the installed agent marked, got %v: %v\n%s", selected, err, output.String())
-	}
-}
-
 func TestInstallsMultipleAgentsWithOneGitignorePrompt(t *testing.T) {
 	t.Setenv("GIT_DIR", filepath.Join(t.TempDir(), "missing"))
 	project := t.TempDir()
@@ -320,11 +229,11 @@ func TestAntigravitySharesSkillsWithCodex(t *testing.T) {
 // Older versions wrote subagent profiles and delegation rules; no packaged
 // file may refer to them again.
 func TestSkillsHaveNoDelegation(t *testing.T) {
-	err := fs.WalkDir(packageFiles, sourceTree, func(name string, entry fs.DirEntry, err error) error {
+	err := fs.WalkDir(steps.Files, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		data, err := packageFiles.ReadFile(name)
+		data, err := steps.Files.ReadFile(name)
 		if err != nil {
 			return err
 		}
@@ -371,7 +280,7 @@ func TestReinstallStartsFromScratch(t *testing.T) {
 }
 
 func TestPreflightPreservesExistingFiles(t *testing.T) {
-	invalidAgent := len(catalog(scopeProject)) + 1
+	invalidAgent := len(installer.Catalog(installer.ScopeProject)) + 1
 	for _, test := range []struct {
 		name, input, conflict string
 	}{
@@ -454,6 +363,39 @@ func TestGitignoreOptions(t *testing.T) {
 			}
 			if test.local && readProject(t, project, filepath.Base(executable)) != "downloaded" {
 				t.Fatal("the reusable executable should be kept")
+			}
+		})
+	}
+}
+
+func TestAnnouncesNewVersions(t *testing.T) {
+	const notice = "Hay una nueva versión de LiteSpec: v0.1.11 (tenés la v0.1.10). Descargala de:\n" +
+		"  https://github.com/quiro90/liteSpec/releases/tag/v0.1.11\n"
+	for _, test := range []struct {
+		name, latest string
+		err          error
+		want         bool
+	}{
+		{"newer", "v0.1.11", nil, true},
+		{"same", version, nil, false},
+		{"older", "v0.1.9", nil, false},
+		{"offline", "", errors.New("no network"), false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			project := t.TempDir()
+			var output bytes.Buffer
+			app := App{
+				Version: version, In: strings.NewReader("2\n"), Out: &output,
+				Home:   func() (string, error) { return testHome, nil },
+				Latest: func(context.Context) (string, error) { return test.latest, test.err },
+			}
+			if err := app.Run([]string{"init", "--project", project}); err != nil {
+				t.Fatalf("the notice must not prevent installing: %v\n%s", err, output.String())
+			}
+			readProject(t, project, ".claude/skills/litespec-explore/SKILL.md")
+			if got := strings.Contains(output.String(), notice); got != test.want ||
+				!test.want && strings.Contains(output.String(), "nueva versión") {
+				t.Fatalf("unexpected notice:\n%s", output.String())
 			}
 		})
 	}

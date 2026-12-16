@@ -1,6 +1,8 @@
 # Specification contract
 
-**spec.md:** goal/scope limits; shared decisions/constraints and continuity policy; Explore agreement and authorizations; observable overall acceptance; change state; step index. Each row links a step and lists prerequisite IDs (or none) and status. Keep global verification and cross-step blockers/next actions here; local continuation stays in its step.
+**spec.md:** goal/scope limits; requirements; shared decisions/constraints and continuity policy; Explore agreement and authorizations; observable overall acceptance; change state; step index. Each row links a step and lists prerequisite IDs (or none) and status. Keep global verification and cross-step blockers/next actions here; local continuation stays in its step.
+
+**Requirements:** number them (R1, R2...), normally one line each: the expected result or behavior, plus its limits and what happens on failure when they apply. They cover everything the user asked for, in code, documents, plans or other artifacts. Acceptance and steps refer to them by number instead of repeating them. Keep numbers stable across revisions; do not convert older specs only to add them.
 
 **Continuity (every spec):** use one or two lines naming `preserve` (retain), `extend` (add while retaining), `replace` (supersede), or `new` (no predecessor), with concrete boundaries. Add compatibility `required`, `breaking-approved`, or `not-applicable`, identifying interfaces, formats, requirements, or consumers to preserve. Name removals/migrations when needed; steps add only local exceptions. This covers code, documents, and other artifacts. Tags never authorize deletion or breakage. Resolve material uncertainty before affected work; do not invent approval or preservation/removal requirements. Missing policies need targeted clarification, not renewed exploration.
 

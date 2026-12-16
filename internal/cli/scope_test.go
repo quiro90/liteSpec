@@ -1,18 +1,22 @@
-package main
+package cli
 
 import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/quiro90/liteSpec/internal/installer"
 )
+
+const registryFile = ".litespec/installs.json"
 
 // withHome points the user's home at an empty folder for one test.
 func withHome(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
-	previous := userHome
-	userHome = func() (string, error) { return home, nil }
-	t.Cleanup(func() { userHome = previous })
+	previous := testHome
+	testHome = home
+	t.Cleanup(func() { testHome = previous })
 	return home
 }
 
@@ -59,8 +63,7 @@ func TestLegacyADEInstall(t *testing.T) {
 			const personal = ".ade/skills/my-skill/SKILL.md"
 			saveProject(t, project, legacy+"/SKILL.md", "old skill")
 			saveProject(t, project, personal, "personal skill")
-			reg := registry{Installs: []registryEntry{{Scope: scopeProject, Path: project, Agents: []string{"ADE"}, Version: "v0.1.9"}}}
-			if err := writeRegistry(home, reg); err != nil {
+			if err := installer.Record(home, installer.ScopeProject, project, []string{"ADE"}, "v0.1.9"); err != nil {
 				t.Fatal(err)
 			}
 
@@ -145,9 +148,7 @@ func TestScopeMenuUninstallsEverythingDetected(t *testing.T) {
 func TestUninstallReportsMissingProjects(t *testing.T) {
 	home := withHome(t)
 	project := t.TempDir()
-	reg := registry{}
-	reg.record(scopeProject, project+"-gone", []string{"Claude Code"})
-	if err := writeRegistry(home, reg); err != nil {
+	if err := installer.Record(home, installer.ScopeProject, project+"-gone", []string{"Claude Code"}, version); err != nil {
 		t.Fatal(err)
 	}
 	output := runInstaller(t, "2\n", "--project", project, "--uninstall")

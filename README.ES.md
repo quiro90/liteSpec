@@ -12,8 +12,8 @@ Por ejemplo, podés cerrar la sesión a mitad de un cambio de índices y retomar
 
 Cada paso tiene un resultado comprobable. La spec registra dónde retomar el trabajo en una sesión posterior.
 
-1. **Explore:** inspeccionar lo relevante y confirmar objetivo y alcance.
-2. **Propose:** preparar `spec.md` como índice y pasos con contexto, tareas y comprobaciones. Un cambio pequeño puede usar un solo archivo.
+1. **Explore:** inspeccionar lo relevante, registrar todo lo pedido como requisitos, preguntar lo que cambie el resultado y confirmar objetivo y alcance.
+2. **Propose:** preparar `spec.md` como índice y pasos con contexto, tareas y comprobaciones, y revisar que ningún requisito quede sin paso. Un cambio pequeño puede usar un solo archivo.
 3. **Apply:** ejecutar los pasos autorizados, revisar, realizar las comprobaciones requeridas e informar pendientes o preparación para Archive.
 4. **Archive:** conciliar el mismo spec y las notas existentes con las decisiones finales, verificar consistencia y archivar. Se invoca por separado después de Apply.
 
@@ -52,6 +52,8 @@ Para instalar en un proyecto, copia el ejecutable extraído a la raíz del proye
 El instalador abre el menú. Elige el idioma, el alcance y los agentes. En la lista de agentes, usa ↑ y ↓ para moverte, **Espacio** para marcar o desmarcar, **Enter** para confirmar y **Esc** para cancelar.
 
 **Opciones de línea de comandos.** Si agregas la carpeta del ejecutable al `PATH`, puedes invocarlo como `litespec`. El subcomando `init` admite `--project "ruta al proyecto"`, `--global` y `--uninstall`. Con `--lang es` o `--lang en` se omite la elección de idioma. Con entrada redirigida o `--plain`, escribe un número o varios separados por comas, como `1,2,4`. Usa `litespec --version` para consultar la versión.
+
+**Versiones nuevas.** Cuando hay una versión más reciente publicada, el instalador avisa y muestra el enlace de descarga; nunca se actualiza solo. Para saberlo, lee el número de la última versión en la página de GitHub Releases de este repositorio. Sin conexión sigue como siempre, y con la salida redirigida no consulta nada.
 
 Después del idioma, el instalador informa lo que encontró: la instalación global, la de este proyecto y cuántos proyectos hay registrados. Luego pregunta dónde instalar:
 
@@ -142,7 +144,17 @@ La compilación incluye en el ejecutable estos archivos de `lite.spec.steps/` me
 - `lite.spec.steps/litespec-*/SKILL.md` para las definiciones de las skills.
 - `lite.spec.steps/litespec-shared/*.md` para las reglas compartidas.
 
-Si cambias el nombre de la carpeta fuente, actualiza la directiva `go:embed` en `main.go` y `sourceTree` en `install.go`. Si mueves un archivo del paquete fuera de esos patrones, actualiza la directiva. Vuelve a compilar después de editar una skill o una regla para que el ejecutable incluya los cambios.
+La directiva `go:embed` está en `lite.spec.steps/embed.go`. Si mueves un archivo del paquete fuera de esos patrones, actualízala. Si cambias el nombre de la carpeta, actualiza su importación en `internal/`. Vuelve a compilar después de editar una skill o una regla para que el ejecutable incluya los cambios.
+
+El código está separado por responsabilidad:
+
+| Ruta | Contenido |
+|---|---|
+| `main.go` | Punto de entrada y versión |
+| `internal/cli` | Argumentos, flujo del instalador y aviso de versión nueva |
+| `internal/ui` | Mensajes, idiomas y menús |
+| `internal/installer` | Agentes admitidos, instalación, desinstalación, detección, registro y `.gitignore` |
+| `internal/release` | Última versión publicada en GitHub |
 
 ### Empaquetar para distribuir
 

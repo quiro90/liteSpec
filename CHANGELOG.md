@@ -4,6 +4,28 @@ English | [Español](CHANGELOG.ES.md)
 
 Notable changes in each LiteSpec version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.11] - 2026-12-16
+
+### Added
+
+- The installer tells you when a newer version is published and shows its download link.
+
+### Changed
+
+- Specs record everything the user asks for, including requests made during the work, as numbered requirements. Each step names the ones it covers, and anything left out is reported. They stay short without trimming content.
+- Questions that change the result are asked together before work starts; everything else is decided and recorded as an assumption.
+- The request is reread before a spec is marked ready and when the whole change is verified.
+- Each step records what was done, what was decided and why, what remains and how to continue.
+- The installer has its own menus: keys and warnings appear below the list, and they adapt to the window size. They no longer depend on `huh`.
+- The Go code is split into packages under `internal/`.
+
+To get the new rules, install again with this executable. Existing specs remain valid.
+
+### Fixed
+
+- Menus always show every option. They used to hide the ones above the cursor, and the agent list started scrolled when some were installed. Only a terminal with too few rows scrolls, and it says how many options are hidden.
+- With `--lang`, `--uninstall` shows its message when there is nothing to uninstall.
+
 ## [0.1.10] - 2026-12-08
 
 ### Added
